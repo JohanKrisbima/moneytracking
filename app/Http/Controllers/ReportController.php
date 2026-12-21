@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ReportExport;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
@@ -97,5 +99,37 @@ class ReportController extends Controller
                 'wallet_id' => $selectedWalletId ? (string) $selectedWalletId : '',
             ],
         ]);
+    }
+
+    public function export(Request $request)
+    {
+        $user = $request->user();
+
+        $selectedMonth = $request->input('month', Carbon::now()->format('Y-m'));
+        $selectedWalletId = $request->input('wallet_id');
+
+        $startDate = Carbon::createFromFormat('Y-m', $selectedMonth)->startOfMonth();
+        $endDate = Carbon::createFromFormat('Y-m', $selectedMonth)->endOfMonth();
+
+        $query = $user->transactions()
+            ->with(['category', 'wallet'])
+            ->whereBetween('transaction_date', [
+                $startDate->toDateString(),
+                $endDate->toDateString(),
+            ])
+            ->orderBy('transaction_date', 'asc')
+            ->orderBy('id', 'asc');
+
+        if ($selectedWalletId) {
+            $query->where('wallet_id', $selectedWalletId);
+        }
+
+        $transactions = $query->get();
+        $fileName = "laporan-keuangan-{$selectedMonth}.xlsx";
+
+        return Excel::download(
+            new ReportExport($transactions, $selectedMonth),
+            $fileName
+        );
     }
 }

@@ -21,6 +21,7 @@ type DataTableProps<TData> = {
     onSortChange?: (sort?: string, direction?: "asc" | "desc") => void;
 
     filter?: React.ReactNode;
+    renderMobileRow?: (item: TData) => React.ReactNode;
 };
 
 export default function DataTable<TData>({
@@ -34,6 +35,7 @@ export default function DataTable<TData>({
     direction,
     onSortChange,
     filter,
+    renderMobileRow,
 }: DataTableProps<TData>) {
     const [searchValue, setSearchValue] = useState(search);
     const isFirstMount = useRef(true);
@@ -153,10 +155,36 @@ export default function DataTable<TData>({
                         </div>
                     )}
                     {/* Slot Filter di Sebelah Kanan */}
-                    {filter && <div className="shrink-0">{filter}</div>}
+                    {filter && (
+                        <div className="w-full min-w-0 sm:w-auto sm:shrink-0">
+                            {filter}
+                        </div>
+                    )}
                 </div>
             )}
-            <div className="overflow-hidden rounded-2xl border border-black/5 bg-white/40 shadow-xs">
+
+            {/* Tampilan Card untuk Mobile jika renderMobileRow disediakan */}
+            {renderMobileRow && (
+                <div className="space-y-3 md:hidden">
+                    {table.getRowModel().rows.length > 0 ? (
+                        table.getRowModel().rows.map((row) => (
+                            <div key={row.id}>
+                                {renderMobileRow(row.original)}
+                            </div>
+                        ))
+                    ) : (
+                        <div className="rounded-2xl border border-black/5 bg-white/40 px-5 py-10 text-center text-sm text-[#6B6560]">
+                            Belum ada data.
+                        </div>
+                    )}
+                </div>
+            )}
+
+            <div
+                className={`overflow-hidden rounded-2xl border border-black/5 bg-white/40 shadow-xs ${
+                    renderMobileRow ? "hidden md:block" : ""
+                }`}
+            >
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[520px]">
                         <thead className="bg-black/[0.02]">

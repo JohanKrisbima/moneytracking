@@ -16,8 +16,14 @@ export default defineConfig({
     ],
 
     server: {
+        host: "0.0.0.0", // Agar Vite bisa diakses dari luar container Docker
+        port: 5173,
+        strictPort: true,
+        hmr: {
+            host: "localhost", // Agar browser laptop membaca alamat localhost, bukan 0.0.0.0
+        },
         watch: {
-            ignored: ["**/storage/framework/views/**"],
+            usePolling: true, // Wajib di Windows agar perubahan kode React langsung terdeteksi
         },
     },
 });

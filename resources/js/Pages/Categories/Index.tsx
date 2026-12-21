@@ -1,5 +1,5 @@
 import { Head, router, usePage } from "@inertiajs/react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus, Tag, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AppLayout from "@/Components/Layouts/AppLayout";
 import Button from "@/Components/UI/Button";
@@ -8,7 +8,10 @@ import DataTable from "@/Components/UI/DataTable/DataTable";
 import DataTableFilterTabs from "@/Components/UI/DataTable/DataTableFilterTabs";
 import DataTablePagination from "@/Components/UI/DataTable/DataTablePagination";
 import CategoryFormModal from "@/Components/Category/CategoryFormModal";
-import { categoryColumns } from "@/Components/Category/CategoryColumns";
+import {
+    categoryColumns,
+    categoryTypeConfig,
+} from "@/Components/Category/CategoryColumns";
 import { useSweetAlert } from "@/Hooks/useSweetAlert";
 import type { Category } from "@/Types/category";
 
@@ -136,24 +139,24 @@ export default function Index() {
             <Head title="Kategori" />
             <div className="space-y-6">
                 {/* Header */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <div className="flex items-center gap-3">
-                            <h1 className="font-[Fraunces] text-4xl font-semibold text-[#2B2724]">
+                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                            <h1 className="font-[Fraunces] text-3xl font-semibold text-[#2B2724] sm:text-4xl">
                                 Kategori
                             </h1>
-                            <span className="rounded-full border border-[#C2632A]/20 bg-[#C2632A]/10 px-3 py-0.5 text-xs font-semibold text-[#C2632A]">
+                            <span className="shrink-0 whitespace-nowrap rounded-full border border-[#C2632A]/20 bg-[#C2632A]/10 px-3 py-0.5 text-xs font-semibold text-[#C2632A]">
                                 {categories.total} Kategori
                             </span>
                         </div>
-                        <p className="mt-2 text-sm text-[#6B6560]">
+                        <p className="mt-1.5 text-sm text-[#6B6560]">
                             Kelola pos pengeluaran dan sumber pemasukan keuangan
                             kamu.
                         </p>
                     </div>
                     <Button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="gap-1.5 shadow-sm shadow-[#C2632A]/20"
+                        className="w-full justify-center gap-1.5 whitespace-nowrap shadow-sm shadow-[#C2632A]/20 sm:w-auto"
                     >
                         <Plus className="h-4 w-4" />
                         <span>Tambah Kategori</span>
@@ -177,6 +180,77 @@ export default function Index() {
                                 onChange={handleTypeFilter}
                             />
                         }
+                        renderMobileRow={(category) => {
+                            const config = categoryTypeConfig[
+                                category.type
+                            ] || {
+                                label: category.type,
+                                sublabel: "Kategori",
+                                icon: Tag,
+                                iconBg: "bg-stone-500/10 border-stone-200",
+                                iconColor: "text-stone-600",
+                                badgeBg: "bg-stone-500/10 border-stone-200",
+                                badgeText: "text-stone-700",
+                                badgeDot: "bg-stone-500",
+                            };
+                            const Icon = config.icon;
+
+                            return (
+                                <div className="space-y-3 rounded-2xl border border-black/5 bg-white/75 p-4 shadow-xs">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <div
+                                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${config.iconBg}`}
+                                            >
+                                                <Icon
+                                                    className={`h-4 w-4 ${config.iconColor}`}
+                                                />
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="truncate font-semibold text-[#2B2724]">
+                                                    {category.name}
+                                                </p>
+                                                <p className="text-xs text-[#6B6560]">
+                                                    {config.sublabel}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <span
+                                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${config.badgeBg} ${config.badgeText}`}
+                                        >
+                                            <span
+                                                className={`h-1.5 w-1.5 rounded-full ${config.badgeDot}`}
+                                            />
+                                            {config.label}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex items-center justify-end gap-1.5 border-t border-black/5 pt-2.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleEdit(category)}
+                                            aria-label={`Edit ${category.name}`}
+                                            className="flex h-8 items-center gap-1.5 rounded-lg border border-black/10 bg-white px-3 text-xs font-medium text-[#2B2724] transition hover:border-[#C2632A] hover:text-[#C2632A]"
+                                        >
+                                            <Pencil className="h-3.5 w-3.5" />
+                                            <span>Edit</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleDelete(category)
+                                            }
+                                            aria-label={`Hapus ${category.name}`}
+                                            className="flex h-8 items-center gap-1.5 rounded-lg border border-red-200/70 bg-red-50/70 px-3 text-xs font-medium text-red-600 transition hover:bg-red-100"
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                            <span>Hapus</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            );
+                        }}
                     />
                     <DataTablePagination
                         currentPage={categories.current_page}

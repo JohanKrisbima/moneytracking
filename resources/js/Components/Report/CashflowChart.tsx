@@ -69,8 +69,8 @@ export default function CashflowChart({ data }: Props) {
 
     // Dimensi SVG
     const svgWidth = 840;
-    const paddingLeft = 24;
-    const paddingRight = 24;
+    const paddingLeft = 38;
+    const paddingRight = 38;
     const paddingTop = 28;
     const paddingBottom = 32;
     const chartWidth = svgWidth - paddingLeft - paddingRight;
@@ -194,6 +194,15 @@ export default function CashflowChart({ data }: Props) {
                         if (val <= 0) return null;
                         const cx = paddingLeft + idx * stepX;
                         const cy = getY(val);
+                        const labelText = formatRupiah(val);
+                        const badgeWidth = Math.max(
+                            62,
+                            labelText.length * 5.4 + 14,
+                        );
+                        const badgeX = Math.max(
+                            badgeWidth / 2 + 2,
+                            Math.min(cx, svgWidth - badgeWidth / 2 - 2),
+                        );
 
                         return (
                             <g key={`dot-${item.day}`}>
@@ -209,11 +218,13 @@ export default function CashflowChart({ data }: Props) {
                                 />
 
                                 {/* Label Nominal Langsung di Atas Titik */}
-                                <g transform={`translate(${cx}, ${cy - 12})`}>
+                                <g
+                                    transform={`translate(${badgeX}, ${cy - 12})`}
+                                >
                                     <rect
-                                        x="-30"
+                                        x={-badgeWidth / 2}
                                         y="-13"
-                                        width="60"
+                                        width={badgeWidth}
                                         height="16"
                                         rx="8"
                                         fill="#FFFFFF"
@@ -230,7 +241,7 @@ export default function CashflowChart({ data }: Props) {
                                         fill={strokeColor}
                                         className="font-[Inter] tabular-nums"
                                     >
-                                        {formatRupiah(val)}
+                                        {labelText}
                                     </text>
                                 </g>
                             </g>
@@ -319,58 +330,58 @@ export default function CashflowChart({ data }: Props) {
     };
 
     return (
-        <Card className="p-6 space-y-6">
+        <Card className="space-y-5 p-4 sm:space-y-6 sm:p-6">
             {/* 1. Header Utama & Tab Switcher yang Rapi */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-black/5">
+            <div className="flex flex-col gap-3 border-b border-black/5 pb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <div>
-                    <h3 className="font-[Fraunces] text-xl font-semibold text-[#2B2724]">
+                    <h3 className="font-[Fraunces] text-lg font-semibold text-[#2B2724] sm:text-xl">
                         Tren Arus Kas Harian
                     </h3>
-                    <p className="text-xs text-[#6B6560] mt-0.5">
+                    <p className="mt-0.5 text-xs text-[#6B6560]">
                         Visualisasi pergerakan uang masuk dan keluar dengan skala
                         independen yang presisi
                     </p>
                 </div>
 
-                {/* Segmented Pill Tab (Satu baris rapi tanpa terpotong) */}
-                <div className="inline-flex items-center rounded-xl border border-black/10 bg-white/80 p-1 shadow-2xs">
+                {/* Segmented Pill Tab (Responsif & tidak terpotong di mobile) */}
+                <div className="flex flex-wrap items-center gap-1 rounded-xl border border-black/10 bg-white/80 p-1 shadow-2xs sm:inline-flex sm:flex-nowrap">
                     <button
                         type="button"
                         onClick={() => setViewMode("split")}
-                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
+                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition sm:flex-none sm:px-3 ${
                             viewMode === "split"
                                 ? "bg-[#2B2724] text-white shadow-xs"
                                 : "text-[#6B6560] hover:text-[#2B2724]"
                         }`}
                     >
-                        <Layers className="h-3.5 w-3.5" />
-                        <span>Pisah Keduanya</span>
+                        <Layers className="h-3.5 w-3.5 shrink-0" />
+                        <span>Semua</span>
                     </button>
 
                     <button
                         type="button"
                         onClick={() => setViewMode("expense")}
-                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
+                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition sm:flex-none sm:px-3 ${
                             viewMode === "expense"
                                 ? "bg-[#B54A3F] text-white shadow-xs"
                                 : "text-[#6B6560] hover:text-[#B54A3F]"
                         }`}
                     >
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                        <span>Pengeluaran Saja</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+                        <span>Pengeluaran</span>
                     </button>
 
                     <button
                         type="button"
                         onClick={() => setViewMode("income")}
-                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
+                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition sm:flex-none sm:px-3 ${
                             viewMode === "income"
                                 ? "bg-[#4B7B5D] text-white shadow-xs"
                                 : "text-[#6B6560] hover:text-[#4B7B5D]"
                         }`}
                     >
-                        <ArrowDownLeft className="h-3.5 w-3.5" />
-                        <span>Pemasukan Saja</span>
+                        <ArrowDownLeft className="h-3.5 w-3.5 shrink-0" />
+                        <span>Pemasukan</span>
                     </button>
                 </div>
             </div>
@@ -412,7 +423,7 @@ export default function CashflowChart({ data }: Props) {
                         </div>
 
                         {/* Kanvas Kurva Hijau */}
-                        <div className="overflow-x-auto">
+                        <div className="-mx-2 overflow-x-auto px-2">
                             <div className="min-w-[680px]">
                                 {renderCurveChart(
                                     "income",
@@ -421,6 +432,9 @@ export default function CashflowChart({ data }: Props) {
                                 )}
                             </div>
                         </div>
+                        <p className="mt-1.5 text-center text-[10px] text-[#6B6560] sm:hidden">
+                            ← Geser grafik ke samping untuk melihat seluruh tanggal →
+                        </p>
                     </div>
                 )}
 
@@ -461,7 +475,7 @@ export default function CashflowChart({ data }: Props) {
                         </div>
 
                         {/* Kanvas Kurva Merah */}
-                        <div className="overflow-x-auto">
+                        <div className="-mx-2 overflow-x-auto px-2">
                             <div className="min-w-[680px]">
                                 {renderCurveChart(
                                     "expense",
@@ -470,6 +484,9 @@ export default function CashflowChart({ data }: Props) {
                                 )}
                             </div>
                         </div>
+                        <p className="mt-1.5 text-center text-[10px] text-[#6B6560] sm:hidden">
+                            ← Geser grafik ke samping untuk melihat seluruh tanggal →
+                        </p>
                     </div>
                 )}
             </div>

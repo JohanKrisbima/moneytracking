@@ -40,6 +40,34 @@ class DashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->take(5)
             ->get();
+        
+        // 5b. Ambil Uang Bulanan (patokan) untuk bulan & tahun berjalan
+        $now = Carbon::now();
+        $currentMonthlyIncome = $user->monthlyIncomes()
+            ->where('month', $now->month)
+            ->where('year', $now->year)
+            ->first();
+
+        $monthlyBudget = null;
+
+        if ($currentMonthlyIncome) {
+            $budgetAmount = (float) $currentMonthlyIncome->amount;
+            $remaining = $budgetAmount - $thisMonthExpense;
+            $usagePercentage = $budgetAmount > 0
+                ? round(($thisMonthExpense / $budgetAmount) * 100, 1)
+                : 0;
+
+            $monthlyBudget = [
+                'id'               => $currentMonthlyIncome->id,
+                'month'            => $currentMonthlyIncome->month,
+                'year'             => $currentMonthlyIncome->year,
+                'amount'           => $budgetAmount,
+                'description'      => $currentMonthlyIncome->description,
+                'actual_expense'   => $thisMonthExpense,
+                'remaining'        => $remaining,
+                'usage_percentage' => $usagePercentage,
+            ];
+        }
 
         // 6. Kirim semua data ke halaman React Inertia
         return Inertia::render('Dashboard/Index', [
@@ -49,6 +77,7 @@ class DashboardController extends Controller
                 'this_month_expense'  => $thisMonthExpense,
                 'this_month_net'      => $thisMonthIncome - $thisMonthExpense,
             ],
+            'monthly_budget'      => $monthlyBudget,
             'wallets'             => $wallets,
             'recent_transactions' => $recentTransactions,
         ]);

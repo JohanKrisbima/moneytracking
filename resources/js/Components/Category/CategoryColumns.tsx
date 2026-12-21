@@ -8,7 +8,7 @@ type CategoryColumnProps = {
     onDelete: (category: Category) => void;
 };
 
-const categoryTypeConfig = {
+export const categoryTypeConfig = {
     expense: {
         label: "Pengeluaran",
         sublabel: "Pos Pengeluaran",

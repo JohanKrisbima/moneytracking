@@ -1,5 +1,13 @@
 import { Head, router, usePage } from "@inertiajs/react";
-import { Plus } from "lucide-react";
+import {
+    ArrowDownLeft,
+    ArrowUpRight,
+    Calendar,
+    Pencil,
+    Plus,
+    Trash2,
+    Wallet as WalletIcon,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import AppLayout from "@/Components/Layouts/AppLayout";
@@ -16,6 +24,7 @@ import type { Category } from "@/Types/category";
 import type { Transaction } from "@/Types/transaction";
 import type { Wallet } from "@/Types/wallet";
 import { formatRupiah } from "@/Utils/currency";
+import { formatDate } from "@/Utils/date";
 
 type PaginatedData<T> = {
     data: T[];
@@ -156,18 +165,18 @@ export default function Index() {
 
             <div className="space-y-6">
                 {/* Header */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <div className="flex items-center gap-3">
-                            <h1 className="font-[Fraunces] text-4xl font-semibold text-[#2B2724]">
+                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                            <h1 className="font-[Fraunces] text-3xl font-semibold text-[#2B2724] sm:text-4xl">
                                 Transaksi
                             </h1>
-                            <span className="rounded-full border border-[#C2632A]/20 bg-[#C2632A]/10 px-3 py-0.5 text-xs font-semibold text-[#C2632A]">
+                            <span className="shrink-0 whitespace-nowrap rounded-full border border-[#C2632A]/20 bg-[#C2632A]/10 px-3 py-0.5 text-xs font-semibold text-[#C2632A]">
                                 {transactions.total} Transaksi
                             </span>
                         </div>
 
-                        <p className="mt-2 text-sm text-[#6B6560]">
+                        <p className="mt-1.5 text-sm text-[#6B6560]">
                             Pantau dan catat seluruh riwayat arus kas masuk dan
                             keluar kamu.
                         </p>
@@ -175,7 +184,7 @@ export default function Index() {
 
                     <Button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="gap-1.5 shadow-sm shadow-[#C2632A]/20"
+                        className="w-full justify-center gap-1.5 whitespace-nowrap shadow-sm shadow-[#C2632A]/20 sm:w-auto"
                     >
                         <Plus className="h-4 w-4" />
                         <span>Tambah Transaksi</span>
@@ -200,6 +209,89 @@ export default function Index() {
                                 onChange={handleTypeFilter}
                             />
                         }
+                        renderMobileRow={(tx) => {
+                            const isExpense = tx.type === "expense";
+
+                            return (
+                                <div className="space-y-3 rounded-2xl border border-black/5 bg-white/75 p-4 shadow-xs">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <div
+                                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                                                    isExpense
+                                                        ? "border-rose-200/60 bg-rose-500/10 text-rose-600"
+                                                        : "border-emerald-200/60 bg-emerald-500/10 text-emerald-600"
+                                                }`}
+                                            >
+                                                {isExpense ? (
+                                                    <ArrowUpRight className="h-4 w-4" />
+                                                ) : (
+                                                    <ArrowDownLeft className="h-4 w-4" />
+                                                )}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="truncate font-semibold text-[#2B2724]">
+                                                    {tx.category?.name ||
+                                                        "Tanpa Kategori"}
+                                                </p>
+                                                {tx.description && (
+                                                    <p className="truncate text-xs text-[#6B6560]">
+                                                        {tx.description}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <span
+                                            className={`shrink-0 font-[Inter] text-sm font-bold tabular-nums ${
+                                                isExpense
+                                                    ? "text-[#B54A3F]"
+                                                    : "text-[#4B7B5D]"
+                                            }`}
+                                        >
+                                            {isExpense ? "-" : "+"}
+                                            {formatRupiah(tx.amount)}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-2 border-t border-black/5 pt-2.5">
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B6560]">
+                                            <span className="inline-flex items-center gap-1">
+                                                <Calendar className="h-3.5 w-3.5 text-[#C2632A]" />
+                                                {formatDate(
+                                                    tx.transaction_date,
+                                                )}
+                                            </span>
+                                            {tx.wallet?.name && (
+                                                <span className="inline-flex items-center gap-1">
+                                                    <WalletIcon className="h-3.5 w-3.5 text-[#6B6560]" />
+                                                    {tx.wallet.name}
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        <div className="flex shrink-0 items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleEdit(tx)}
+                                                aria-label="Edit transaksi"
+                                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 bg-white text-[#2B2724] transition hover:border-[#C2632A] hover:text-[#C2632A]"
+                                            >
+                                                <Pencil className="h-3.5 w-3.5" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDelete(tx)}
+                                                aria-label="Hapus transaksi"
+                                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200/70 bg-red-50/70 text-red-600 transition hover:bg-red-100"
+                                            >
+                                                <Trash2 className="h-3.5 w-3.5" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        }}
                     />
                     <DataTablePagination
                         currentPage={transactions.current_page}

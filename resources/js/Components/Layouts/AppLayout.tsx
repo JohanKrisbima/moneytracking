@@ -24,7 +24,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
             {/* Mobile sidebar */}
             {sidebarOpen && (
                 <div className="fixed inset-y-4 left-4 z-50 w-[280px] lg:hidden">
-                    <Sidebar />
+                    <Sidebar
+                        mobile
+                        onClose={() => setSidebarOpen(false)}
+                    />
                 </div>
             )}
 

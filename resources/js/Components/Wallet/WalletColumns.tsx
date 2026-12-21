@@ -16,7 +16,7 @@ type WalletColumnsProps = {
     onDelete: (wallet: Wallet) => void;
 };
 
-const typeConfig: Record<
+export const walletTypeConfig: Record<
     string,
     {
         label: string;
@@ -81,7 +81,7 @@ export function walletColumns({
             header: "Nama Wallet",
             cell: ({ row }) => {
                 const type = row.original.type;
-                const config = typeConfig[type] || {
+                const config = walletTypeConfig[type] || {
                     label: type,
                     sublabel: "Dompet",
                     icon: Landmark,
@@ -118,7 +118,7 @@ export function walletColumns({
             header: "Tipe",
             cell: ({ row }) => {
                 const type = row.original.type;
-                const config = typeConfig[type] || {
+                const config = walletTypeConfig[type] || {
                     label: type,
                     badgeBg: "bg-stone-500/10 border-stone-200",
                     badgeText: "text-stone-700",

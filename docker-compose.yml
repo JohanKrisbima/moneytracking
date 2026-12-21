@@ -1,0 +1,70 @@
+services:
+  # 1. Service Aplikasi Laravel (PHP-FPM)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: moneytrack-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    networks:
+      - moneytrack-network
+    depends_on:
+      - db
+
+  # 2. Service Web Server Nginx
+  web:
+    image: nginx:alpine
+    container_name: moneytrack-web
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - moneytrack-network
+    depends_on:
+      - app
+
+  # 3. Service Database PostgreSQL
+  db:
+    image: postgres:16-alpine
+    container_name: moneytrack-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: moneytrack
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: bangjo77
+    ports:
+      - "5433:5432"
+    volumes:
+      - moneytrack-db-data:/var/lib/postgresql/data
+    networks:
+      - moneytrack-network
+
+  # 4. Service Node.js (Vite React Hot-Reload)
+  node:
+    image: node:22-alpine
+    container_name: moneytrack-node
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    ports:
+      - "5173:5173"
+    networks:
+      - moneytrack-network
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+
+# Jaringan internal agar antar-container bisa saling panggil nama
+networks:
+  moneytrack-network:
+    driver: bridge
+
+# Volume penyimpanan permanen agar data PostgreSQL tidak terhapus saat container mati
+volumes:
+  moneytrack-db-data:
+    driver: local

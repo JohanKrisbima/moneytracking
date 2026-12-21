@@ -5,6 +5,7 @@ import {
     ArrowUpRight,
     Banknote,
     CreditCard,
+    CircleDollarSign,
     Landmark,
     PiggyBank,
     Scale,
@@ -19,6 +20,7 @@ import Card from "@/Components/UI/Card";
 import { useSweetAlert } from "@/Hooks/useSweetAlert";
 import type { Transaction } from "@/Types/transaction";
 import type { Wallet } from "@/Types/wallet";
+import type { MonthlyIncome } from "@/Types/monthlyIncome";
 import { formatRupiah } from "@/Utils/currency";
 import { formatDate } from "@/Utils/date";
 type DashboardSummary = {
@@ -29,6 +31,7 @@ type DashboardSummary = {
 };
 type PageProps = {
     summary: DashboardSummary;
+    monthly_budget: MonthlyIncome | null;
     wallets: Wallet[];
     recent_transactions: Transaction[];
     flash: {
@@ -44,7 +47,7 @@ const walletIcons: Record<string, typeof Landmark> = {
 };
 export default function Dashboard() {
     const { success, error } = useSweetAlert();
-    const { summary, wallets, recent_transactions, flash } =
+    const { summary, monthly_budget, wallets, recent_transactions, flash } =
         usePage<PageProps>().props;
     // Tampilkan notifikasi jika ada flash message
     useEffect(() => {
@@ -52,6 +55,25 @@ export default function Dashboard() {
         if (flash.error) error(flash.error);
     }, [flash.success, flash.error, success, error]);
     const isSurplus = summary.this_month_net >= 0;
+    const budgetStatus = monthly_budget
+        ? monthly_budget.usage_percentage >= 100
+            ? {
+                  label: "Melebihi Batas",
+                  barColor: "#B54A3F",
+                  badgeClass: "bg-[#B54A3F]/10 text-[#B54A3F]",
+              }
+            : monthly_budget.usage_percentage >= 75
+              ? {
+                    label: "Hampir Habis",
+                    barColor: "#C2632A",
+                    badgeClass: "bg-[#C2632A]/10 text-[#C2632A]",
+                }
+              : {
+                    label: "Aman",
+                    barColor: "#4B7B5D",
+                    badgeClass: "bg-[#4B7B5D]/10 text-[#4B7B5D]",
+                }
+        : null;
     // Ambil nama bulan dan tahun saat ini (contoh: "Oktober 2026")
     const currentMonthLabel = new Intl.DateTimeFormat("id-ID", {
         month: "long",
@@ -72,89 +94,89 @@ export default function Dashboard() {
                             periode ini.
                         </p>
                     </div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/70 px-4 py-1.5 text-xs font-semibold text-[#2B2724] shadow-xs">
+                    <div className="inline-flex self-start items-center gap-2 rounded-full border border-black/10 bg-white/70 px-4 py-1.5 text-xs font-semibold text-[#2B2724] shadow-xs sm:self-auto">
                         <span className="h-2 w-2 rounded-full bg-[#C2632A]" />
                         <span>Periode: {currentMonthLabel}</span>
                     </div>
                 </div>
-                {/* 2. Kartu Metrik Utama (4 Kolom) */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {/* 2. Kartu Metrik Utama (2x2 di Mobile, 4 Kolom di Desktop) */}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                     {/* A. Total Saldo Seluruh Dompet */}
-                    <Card className="flex flex-col justify-between p-5">
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6560]">
+                    <Card className="flex flex-col justify-between p-3.5 sm:p-5">
+                        <div className="flex items-start justify-between gap-2">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B6560] sm:text-xs">
                                 Total Saldo
                             </span>
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C2632A]/10 text-[#C2632A]">
-                                <WalletIcon className="h-4 w-4" />
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#C2632A]/10 text-[#C2632A] sm:h-9 sm:w-9 sm:rounded-xl">
+                                <WalletIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             </div>
                         </div>
-                        <div className="mt-3">
-                            <div className="font-[Inter] text-2xl font-bold tabular-nums text-[#2B2724]">
+                        <div className="mt-2.5 sm:mt-3">
+                            <div className="truncate font-[Inter] text-base font-bold tabular-nums text-[#2B2724] sm:text-2xl">
                                 {formatRupiah(summary.total_balance)}
                             </div>
-                            <span className="text-xs text-[#6B6560]">
-                                Akumulasi seluruh dompet
+                            <span className="text-[11px] text-[#6B6560] sm:text-xs">
+                                Akumulasi dompet
                             </span>
                         </div>
                     </Card>
                     {/* B. Pemasukan Bulan Ini */}
-                    <Card className="flex flex-col justify-between p-5">
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6560]">
-                                Pemasukan Bulan Ini
+                    <Card className="flex flex-col justify-between p-3.5 sm:p-5">
+                        <div className="flex items-start justify-between gap-2">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B6560] sm:text-xs">
+                                Pemasukan
                             </span>
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4B7B5D]/10 text-[#4B7B5D]">
-                                <TrendingUp className="h-4 w-4" />
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#4B7B5D]/10 text-[#4B7B5D] sm:h-9 sm:w-9 sm:rounded-xl">
+                                <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             </div>
                         </div>
-                        <div className="mt-3">
-                            <div className="font-[Inter] text-2xl font-bold tabular-nums text-[#4B7B5D]">
+                        <div className="mt-2.5 sm:mt-3">
+                            <div className="truncate font-[Inter] text-base font-bold tabular-nums text-[#4B7B5D] sm:text-2xl">
                                 +{formatRupiah(summary.this_month_income)}
                             </div>
-                            <span className="text-xs text-[#6B6560]">
-                                Arus kas masuk bulan berjalan
+                            <span className="text-[11px] text-[#6B6560] sm:text-xs">
+                                Kas masuk bulan ini
                             </span>
                         </div>
                     </Card>
                     {/* C. Pengeluaran Bulan Ini */}
-                    <Card className="flex flex-col justify-between p-5">
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6560]">
-                                Pengeluaran Bulan Ini
+                    <Card className="flex flex-col justify-between p-3.5 sm:p-5">
+                        <div className="flex items-start justify-between gap-2">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B6560] sm:text-xs">
+                                Pengeluaran
                             </span>
-                            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#B54A3F]/10 text-[#B54A3F]">
-                                <TrendingDown className="h-4 w-4" />
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#B54A3F]/10 text-[#B54A3F] sm:h-9 sm:w-9 sm:rounded-xl">
+                                <TrendingDown className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             </div>
                         </div>
-                        <div className="mt-3">
-                            <div className="font-[Inter] text-2xl font-bold tabular-nums text-[#B54A3F]">
+                        <div className="mt-2.5 sm:mt-3">
+                            <div className="truncate font-[Inter] text-base font-bold tabular-nums text-[#B54A3F] sm:text-2xl">
                                 -{formatRupiah(summary.this_month_expense)}
                             </div>
-                            <span className="text-xs text-[#6B6560]">
-                                Arus kas keluar bulan berjalan
+                            <span className="text-[11px] text-[#6B6560] sm:text-xs">
+                                Kas keluar bulan ini
                             </span>
                         </div>
                     </Card>
                     {/* D. Arus Kas Bersih (Net Flow) */}
-                    <Card className="flex flex-col justify-between p-5">
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6560]">
+                    <Card className="flex flex-col justify-between p-3.5 sm:p-5">
+                        <div className="flex items-start justify-between gap-2">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6B6560] sm:text-xs">
                                 Arus Kas Bersih
                             </span>
                             <div
-                                className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 sm:rounded-xl ${
                                     isSurplus
                                         ? "bg-[#4B7B5D]/10 text-[#4B7B5D]"
                                         : "bg-[#B54A3F]/10 text-[#B54A3F]"
                                 }`}
                             >
-                                <Scale className="h-4 w-4" />
+                                <Scale className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             </div>
                         </div>
-                        <div className="mt-3">
+                        <div className="mt-2.5 sm:mt-3">
                             <div
-                                className={`font-[Inter] text-2xl font-bold tabular-nums ${
+                                className={`truncate font-[Inter] text-base font-bold tabular-nums sm:text-2xl ${
                                     isSurplus
                                         ? "text-[#4B7B5D]"
                                         : "text-[#B54A3F]"
@@ -164,7 +186,7 @@ export default function Dashboard() {
                                 {formatRupiah(summary.this_month_net)}
                             </div>
                             <span
-                                className={`inline-flex items-center gap-1 text-xs font-medium ${
+                                className={`inline-flex items-center gap-1 text-[11px] font-medium sm:text-xs ${
                                     isSurplus
                                         ? "text-[#4B7B5D]"
                                         : "text-[#B54A3F]"
@@ -177,6 +199,130 @@ export default function Dashboard() {
                         </div>
                     </Card>
                 </div>
+
+                {/* 2b. Pantauan Uang Bulanan Bulan Ini */}
+                {monthly_budget && budgetStatus ? (
+                    <Card className="space-y-4 p-5">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C2632A]/10 text-[#C2632A]">
+                                    <CircleDollarSign className="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h2 className="font-[Fraunces] text-lg font-semibold text-[#2B2724]">
+                                            Uang Bulanan ({currentMonthLabel})
+                                        </h2>
+                                        <span
+                                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${budgetStatus.badgeClass}`}
+                                        >
+                                            {budgetStatus.label}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-[#6B6560]">
+                                        {monthly_budget.description ||
+                                            "Patokan pengeluaran bulan berjalan"}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <Link
+                                href="/monthly-incomes"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C2632A] hover:underline"
+                            >
+                                <span>Kelola Uang Bulanan</span>
+                                <ArrowRight className="h-3.5 w-3.5" />
+                            </Link>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 rounded-xl bg-black/[0.025] p-3.5 sm:grid-cols-3">
+                            <div>
+                                <span className="block text-xs text-[#6B6560]">
+                                    Patokan Bulan Ini
+                                </span>
+                                <span className="mt-0.5 block font-[Inter] text-base font-bold tabular-nums text-[#2B2724]">
+                                    {formatRupiah(monthly_budget.amount)}
+                                </span>
+                            </div>
+                            <div>
+                                <span className="block text-xs text-[#6B6560]">
+                                    Sudah Terpakai
+                                </span>
+                                <span className="mt-0.5 block font-[Inter] text-base font-bold tabular-nums text-[#B54A3F]">
+                                    {formatRupiah(
+                                        monthly_budget.actual_expense,
+                                    )}
+                                </span>
+                            </div>
+                            <div>
+                                <span className="block text-xs text-[#6B6560]">
+                                    {monthly_budget.remaining < 0
+                                        ? "Melebihi Batas"
+                                        : "Sisa Uang Bulanan"}
+                                </span>
+                                <span
+                                    className={`mt-0.5 block font-[Inter] text-base font-bold tabular-nums ${
+                                        monthly_budget.remaining < 0
+                                            ? "text-[#B54A3F]"
+                                            : "text-[#4B7B5D]"
+                                    }`}
+                                >
+                                    {monthly_budget.remaining < 0 ? "-" : ""}
+                                    {formatRupiah(
+                                        Math.abs(monthly_budget.remaining),
+                                    )}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <div className="flex items-center justify-between text-xs">
+                                <span className="text-[#6B6560]">
+                                    Realisasi pemakaian bulan ini
+                                </span>
+                                <span className="font-[Inter] font-bold tabular-nums text-[#2B2724]">
+                                    {monthly_budget.usage_percentage}%
+                                </span>
+                            </div>
+                            <div className="h-2.5 w-full overflow-hidden rounded-full bg-black/5">
+                                <div
+                                    className="h-full rounded-full transition-all duration-500"
+                                    style={{
+                                        width: `${Math.min(monthly_budget.usage_percentage, 100)}%`,
+                                        backgroundColor: budgetStatus.barColor,
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    </Card>
+                ) : (
+                    <Card className="flex flex-col items-start justify-between gap-3 p-5 sm:flex-row sm:items-center">
+                        <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C2632A]/10 text-[#C2632A]">
+                                <CircleDollarSign className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h2 className="font-[Fraunces] text-lg font-semibold text-[#2B2724]">
+                                    Belum ada patokan Uang Bulanan (
+                                    {currentMonthLabel})
+                                </h2>
+                                <p className="text-xs text-[#6B6560]">
+                                    Tetapkan target uang bulanan agar Dashboard
+                                    bisa memantau sisa jatahmu secara otomatis.
+                                </p>
+                            </div>
+                        </div>
+
+                        <Link
+                            href="/monthly-incomes"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#C2632A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A34F1E]"
+                        >
+                            <span>Atur Uang Bulanan</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                    </Card>
+                )}
+
                 {/* 3. Grid 2 Kolom: Dompet & Transaksi Terbaru */}
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                     {/* Kolom Kiri: Dompet Kamu (5 Kolom) */}

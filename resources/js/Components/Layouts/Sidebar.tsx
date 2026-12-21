@@ -6,10 +6,10 @@ import {
     CreditCard,
     LayoutDashboard,
     LogOut,
-    Settings,
     Tags,
     Wallet,
     ArrowLeftRight,
+    X,
 } from "lucide-react";
 
 type MenuItem = {
@@ -25,6 +25,7 @@ type MenuSection = {
 
 type SidebarProps = {
     mobile?: boolean;
+    onClose?: () => void;
 };
 
 const menuSections: MenuSection[] = [
@@ -39,17 +40,27 @@ const menuSections: MenuSection[] = [
         ],
     },
     {
+        title: "MASTER DATA",
+        items: [
+            {
+                label: "Wallet",
+                href: "/wallets",
+                icon: Wallet,
+            },
+            {
+                label: "Kategori",
+                href: "/categories",
+                icon: Tags,
+            },
+        ],
+    },
+    {
         title: "KEUANGAN",
         items: [
             {
                 label: "Uang Bulanan",
                 href: "/monthly-incomes",
                 icon: CircleDollarSign,
-            },
-            {
-                label: "Wallet",
-                href: "/wallets",
-                icon: Wallet,
             },
             {
                 label: "Transaksi",
@@ -60,11 +71,6 @@ const menuSections: MenuSection[] = [
                 label: "Transfer",
                 href: "/transfers",
                 icon: ArrowLeftRight,
-            },
-            {
-                label: "Kategori",
-                href: "/categories",
-                icon: Tags,
             },
         ],
     },
@@ -80,24 +86,28 @@ const menuSections: MenuSection[] = [
     },
 ];
 
-export default function Sidebar({ mobile = false }: SidebarProps) {
+export default function Sidebar({ mobile = false, onClose }: SidebarProps) {
     const { url } = usePage();
 
     return (
         <aside
             className={[
                 "fixed inset-y-4 left-4 z-50 flex w-[280px] flex-col rounded-[24px]",
-                "border border-white/35 bg-[var(--glass-surface)]",
+                mobile
+                    ? "border border-black/10 bg-white/95 lg:hidden"
+                    : "hidden border border-white/35 bg-[var(--glass-surface)] lg:flex",
                 "shadow-[var(--shadow-card)] backdrop-blur-[16px] backdrop-saturate-[140%]",
-                "dark:border-white/8",
-                mobile ? "lg:hidden" : "hidden lg:flex",
             ].join(" ")}
         >
             {/* Brand */}
-            <div className="flex h-[108px] items-center border-b border-black/5 px-6 dark:border-white/8">
-                <Link href="/dashboard" className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-[16px] bg-[var(--primary)] text-[var(--on-primary)] shadow-sm">
-                        <Wallet size={22} strokeWidth={2} />
+            <div className="flex h-[80px] shrink-0 items-center justify-between border-b border-black/5 px-5">
+                <Link
+                    href="/dashboard"
+                    onClick={onClose}
+                    className="flex items-center gap-3"
+                >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[var(--primary)] text-[var(--on-primary)] shadow-sm">
+                        <Wallet size={20} strokeWidth={2} />
                     </div>
 
                     <div>
@@ -105,23 +115,34 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
                             MoneyTrack
                         </p>
 
-                        <p className="text-xs text-[var(--muted)]">
+                        <p className="text-[11px] text-[var(--muted)]">
                             Personal Finance
                         </p>
                     </div>
                 </Link>
+
+                {mobile && onClose && (
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Tutup menu"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-black/5 hover:text-[var(--secondary)]"
+                    >
+                        <X size={18} />
+                    </button>
+                )}
             </div>
 
             {/* Navigation */}
-            <div className="flex-1 overflow-y-auto px-4 py-5">
-                <div className="space-y-7">
+            <div className="flex-1 overflow-y-auto px-3.5 py-3.5">
+                <div className="space-y-4">
                     {menuSections.map((section) => (
                         <div key={section.title}>
-                            <p className="mb-3 px-3 text-[11px] font-semibold tracking-[0.16em] text-[var(--muted)]">
+                            <p className="mb-1.5 px-3.5 text-[10px] font-semibold tracking-[0.16em] text-[var(--muted)]">
                                 {section.title}
                             </p>
 
-                            <nav className="space-y-1">
+                            <nav className="space-y-0.5">
                                 {section.items.map((item) => {
                                     const Icon = item.icon;
 
@@ -133,14 +154,15 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
                                         <Link
                                             key={item.href}
                                             href={item.href}
+                                            onClick={onClose}
                                             className={[
-                                                "group flex items-center gap-3 rounded-full px-4 py-3 text-sm font-medium transition",
+                                                "group flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-medium transition",
                                                 active
                                                     ? "bg-[var(--primary)] text-[var(--on-primary)] shadow-sm"
-                                                    : "text-[var(--secondary)] hover:bg-black/5 dark:hover:bg-white/5",
+                                                    : "text-[var(--secondary)] hover:bg-black/5",
                                             ].join(" ")}
                                         >
-                                            <Icon size={19} strokeWidth={1.9} />
+                                            <Icon size={17} strokeWidth={1.9} />
 
                                             <span className="flex-1">
                                                 {item.label}
@@ -149,7 +171,7 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
                                             {active &&
                                                 item.label !== "Dashboard" && (
                                                     <ChevronDown
-                                                        size={15}
+                                                        size={14}
                                                         className="rotate-[-90deg]"
                                                     />
                                                 )}
@@ -163,13 +185,13 @@ export default function Sidebar({ mobile = false }: SidebarProps) {
             </div>
 
             {/* Bottom */}
-            <div className="border-t border-black/5 p-4 dark:border-white/8">
+            <div className="shrink-0 border-t border-black/10 p-3">
                 <button
                     type="button"
                     onClick={() => router.post("/logout")}
-                    className="flex w-full items-center gap-3 rounded-full px-4 py-3 text-sm font-medium text-[var(--secondary)] transition hover:bg-[var(--expense-soft)] hover:text-[var(--expense)]"
+                    className="flex w-full items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium text-[var(--secondary)] transition hover:bg-[var(--expense-soft)] hover:text-[var(--expense)]"
                 >
-                    <LogOut size={19} />
+                    <LogOut size={17} />
 
                     <span>Keluar</span>
                 </button>
