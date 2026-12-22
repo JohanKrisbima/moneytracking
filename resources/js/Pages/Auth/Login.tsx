@@ -1,4 +1,4 @@
-import { Head, useForm } from "@inertiajs/react";
+import { Head, Link, useForm } from "@inertiajs/react";
 import {
     ArrowRight,
     Check,
@@ -165,21 +165,30 @@ export default function Login() {
                                 )}
                             </div>
 
-                            {/* Remember me */}
-                            <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#6B6560]">
-                                <input
-                                    type="checkbox"
-                                    checked={form.data.remember}
-                                    onChange={(event) =>
-                                        form.setData(
-                                            "remember",
-                                            event.target.checked,
-                                        )
-                                    }
-                                    className="h-4 w-4 rounded border-black/20 accent-[#C2632A]"
-                                />
-                                <span>Ingat akun di perangkat ini</span>
-                            </label>
+                            {/* Remember me & Lupa Kata Sandi */}
+                            <div className="flex items-center justify-between gap-2">
+                                <label className="inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#6B6560]">
+                                    <input
+                                        type="checkbox"
+                                        checked={form.data.remember}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                "remember",
+                                                event.target.checked,
+                                            )
+                                        }
+                                        className="h-4 w-4 rounded border-black/20 accent-[#C2632A]"
+                                    />
+                                    <span>Ingat akun di perangkat ini</span>
+                                </label>
+
+                                <Link
+                                    href="/forgot-password"
+                                    className="text-xs font-semibold text-[#C2632A] hover:underline"
+                                >
+                                    Lupa kata sandi?
+                                </Link>
+                            </div>
 
                             {/* Submit */}
                             <button
@@ -196,6 +205,17 @@ export default function Login() {
                                     <ArrowRight className="h-4 w-4" />
                                 )}
                             </button>
+
+                            {/* Link ke Register */}
+                            <p className="pt-1 text-center text-xs text-[#6B6560]">
+                                Belum punya akun?{" "}
+                                <Link
+                                    href="/register"
+                                    className="font-semibold text-[#C2632A] hover:underline"
+                                >
+                                    Daftar sekarang
+                                </Link>
+                            </p>
                         </form>
                     </div>
 
