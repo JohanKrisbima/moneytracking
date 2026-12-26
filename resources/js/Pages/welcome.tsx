@@ -2,12 +2,15 @@ import { Head, Link, usePage } from "@inertiajs/react";
 import {
     ArrowRight,
     ChevronDown,
+    ChevronLeft,
     ChevronRight,
     CreditCard,
     FileSpreadsheet,
+    LogIn,
     UserPlus,
     Wallet,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 
 type SharedProps = {
     auth?: {
@@ -83,196 +86,341 @@ const steps = [
     },
 ];
 
+const heroSlides = [
+    {
+        badge: "Pencatatan Harian",
+        title: "Catat Keuangan Pribadi Lebih Tenang & Teratur",
+        desc: "Buat akun dan kelola seluruh dompet, transaksi harian, serta patokan uang bulanan Anda dalam satu tempat.",
+    },
+    {
+        badge: "Laporan & Analitik",
+        title: "Pantau Arus Kas & Unduh Rekap Excel (.xlsx)",
+        desc: "Lihat tren pemasukan dan pengeluaran dengan skala grafik terpisah serta export laporan rapi per bulan.",
+    },
+];
+
 export default function Welcome() {
     const { auth } = usePage<SharedProps>().props;
     const isAuthenticated = Boolean(auth?.user);
+    const [activeSlide, setActiveSlide] = useState(0);
+    const [isScrolled, setIsScrolled] = useState(false);
+    const [activeSection, setActiveSection] = useState<
+        "beranda" | "alur" | "fitur"
+    >("beranda");
+
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 24);
+
+            const triggerOffset = 140;
+            const alurEl = document.getElementById("alur");
+            const fiturEl = document.getElementById("fitur");
+
+            const isAtBottom =
+                window.innerHeight + window.scrollY >=
+                document.documentElement.scrollHeight - 24;
+
+            if (
+                isAtBottom ||
+                (fiturEl && fiturEl.getBoundingClientRect().top <= triggerOffset)
+            ) {
+                setActiveSection("fitur");
+            } else if (
+                alurEl &&
+                alurEl.getBoundingClientRect().top <= triggerOffset
+            ) {
+                setActiveSection("alur");
+            } else {
+                setActiveSection("beranda");
+            }
+        };
+
+        handleScroll();
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
+    const currentSlide = heroSlides[activeSlide];
+
+    const handlePrevSlide = () => {
+        setActiveSlide((prev) =>
+            prev === 0 ? heroSlides.length - 1 : prev - 1,
+        );
+    };
+
+    const handleNextSlide = () => {
+        setActiveSlide((prev) =>
+            prev === heroSlides.length - 1 ? 0 : prev + 1,
+        );
+    };
 
     return (
         <>
             <Head title="MoneyTrack — Catatan Keuangan Pribadi" />
 
             <div className="min-h-screen bg-[#F5F1EA] text-[#2B2724]">
-                {/* 1. NAVBAR */}
-                <header className="sticky top-0 z-40 border-b border-black/10 bg-[#F5F1EA]/95 backdrop-blur-sm">
-                    <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-8">
-                        <Link
-                            href="/"
-                            className="font-[Fraunces] text-xl font-semibold tracking-tight text-[#2B2724]"
-                        >
-                            MoneyTrack
-                        </Link>
+                {/* 1. HERO + INTEGRATED NAVBAR (Rich Textured Background) */}
+                <div
+                    id="beranda"
+                    className="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-[#2B2724] via-[#3A2F28] to-[#593420] text-[#F5F1EA]"
+                >
+                    {/* Pola titik matriks halus di background (mirip peta titik SSCASN, tanpa inline style) */}
+                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(245,241,234,0.14)_1px,transparent_1px)] bg-[length:18px_18px] opacity-60" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2B2724]/80 via-transparent to-[#2B2724]/40" />
 
-                        <nav className="hidden items-center gap-8 text-sm text-[#6B6560] md:flex">
-                            <a
-                                href="#alur"
-                                className="transition hover:text-[#2B2724]"
+                    {/* NAVBAR FIXED (Transparan di atas Hero, Solid Charcoal saat di-scroll) */}
+                    <header
+                        className={`fixed inset-x-0 top-0 z-50 transition-all duration-200 ${
+                            isScrolled
+                                ? "border-b border-white/10 bg-[#2B2724]/95 shadow-sm backdrop-blur-md"
+                                : "bg-transparent"
+                        }`}
+                    >
+                        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-3.5 sm:px-8 sm:py-4">
+                            <Link
+                                href="/"
+                                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 backdrop-blur-sm transition hover:bg-white/15 sm:gap-2.5 sm:px-3.5 sm:py-2"
                             >
-                                Cara Pakai
-                            </a>
-                            <a
-                                href="#fitur"
-                                className="transition hover:text-[#2B2724]"
-                            >
-                                Fitur
-                            </a>
-                        </nav>
+                                <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#C2632A] text-white sm:h-7 sm:w-7">
+                                    <Wallet className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                </div>
+                                <div className="leading-none">
+                                    <span className="block font-[Fraunces] text-sm font-semibold tracking-tight text-white sm:text-base">
+                                        MoneyTrack
+                                    </span>
+                                    <span className="mt-0.5 hidden text-[9px] font-medium uppercase tracking-[0.14em] text-white/70 sm:block">
+                                        Personal Finance
+                                    </span>
+                                </div>
+                            </Link>
 
-                        <div className="flex items-center gap-3">
-                            {isAuthenticated ? (
-                                <Link
-                                    href="/dashboard"
-                                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#C2632A] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#A34F1E] sm:text-sm"
-                                >
-                                    <span>Dashboard</span>
-                                    <ArrowRight className="h-4 w-4" />
-                                </Link>
-                            ) : (
-                                <>
-                                    <Link
-                                        href="/login"
-                                        className="px-2 py-2 text-xs font-semibold text-[#2B2724] transition hover:text-[#C2632A] sm:text-sm"
-                                    >
-                                        Masuk
-                                    </Link>
-                                    <Link
-                                        href="/register"
-                                        className="rounded-lg bg-[#2B2724] px-4 py-2 text-xs font-semibold text-[#F5F1EA] transition hover:bg-[#C2632A] sm:text-sm"
-                                    >
-                                        Daftar
-                                    </Link>
-                                </>
-                            )}
-                        </div>
-                    </div>
-                </header>
+                            <nav className="hidden items-center gap-8 text-sm font-medium md:flex">
+                                {[
+                                    { id: "beranda", label: "Beranda" },
+                                    { id: "alur", label: "Cara Pakai" },
+                                    { id: "fitur", label: "Fitur" },
+                                ].map((nav) => {
+                                    const isActive = activeSection === nav.id;
 
-                {/* 2. HERO (Editorial Split — Full Viewport) */}
-                <section className="flex items-center border-b border-black/10 px-4 py-12 sm:px-8 lg:min-h-[calc(100svh-69px)] lg:py-16">
-                    <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-                        {/* Kiri: Copy */}
-                        <div className="lg:col-span-7">
-                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C2632A]">
-                                Buku Keuangan Pribadi
-                            </p>
+                                    return (
+                                        <a
+                                            key={nav.id}
+                                            href={`#${nav.id}`}
+                                            onClick={() =>
+                                                setActiveSection(
+                                                    nav.id as
+                                                        | "beranda"
+                                                        | "alur"
+                                                        | "fitur",
+                                                )
+                                            }
+                                            className={`relative py-1 transition ${
+                                                isActive
+                                                    ? "font-semibold text-white"
+                                                    : "text-white/60 hover:text-white"
+                                            }`}
+                                        >
+                                            {nav.label}
+                                            {isActive && (
+                                                <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-white" />
+                                            )}
+                                        </a>
+                                    );
+                                })}
+                            </nav>
 
-                            <h1 className="mt-4 font-[Fraunces] text-4xl font-semibold leading-[1.1] tracking-tight text-[#2B2724] sm:text-5xl lg:text-[3.5rem]">
-                                Catat uang masuk dan keluar tanpa ribet.
-                            </h1>
-
-                            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#6B6560]">
-                                MoneyTrack membantu Anda memantau saldo di tiap
-                                dompet, membatasi pengeluaran bulanan, dan
-                                melihat ke mana perginya uang setiap bulan.
-                                Ringan dibuka di laptop maupun HP.
-                            </p>
-
-                            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+                            <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
                                 {isAuthenticated ? (
                                     <Link
                                         href="/dashboard"
-                                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#C2632A] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#A34F1E]"
+                                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#2B2724] shadow-xs transition hover:bg-[#F5F1EA] sm:px-4 sm:text-sm"
                                     >
-                                        <span>Buka Dashboard</span>
+                                        <span>Dashboard</span>
                                         <ArrowRight className="h-4 w-4" />
                                     </Link>
                                 ) : (
                                     <>
                                         <Link
                                             href="/register"
-                                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#C2632A] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#A34F1E]"
+                                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 sm:px-3.5 sm:py-2 sm:text-sm"
                                         >
-                                            <span>Buat Akun Baru</span>
-                                            <ArrowRight className="h-4 w-4" />
+                                            <UserPlus className="h-3.5 w-3.5 shrink-0" />
+                                            <span className="sm:hidden">
+                                                Daftar
+                                            </span>
+                                            <span className="hidden sm:inline">
+                                                Buat Akun
+                                            </span>
                                         </Link>
                                         <Link
                                             href="/login"
-                                            className="inline-flex items-center justify-center rounded-lg border border-black/15 bg-transparent px-6 py-3 text-sm font-semibold text-[#2B2724] transition hover:bg-black/5"
+                                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#2B2724] shadow-xs transition hover:bg-[#F5F1EA] sm:px-4 sm:py-2 sm:text-sm"
                                         >
-                                            Masuk ke Akun
+                                            <LogIn className="h-3.5 w-3.5 shrink-0 text-[#C2632A]" />
+                                            <span>Masuk</span>
                                         </Link>
                                     </>
                                 )}
                             </div>
                         </div>
+                    </header>
 
-                        {/* Kanan: Lembar Ringkasan Sederhana (Ledger Paper) */}
-                        <div className="lg:col-span-5">
-                            <div className="rounded-xl border border-black/10 bg-white p-6">
-                                <div className="flex items-baseline justify-between border-b border-black/10 pb-3">
-                                    <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6560]">
-                                        Contoh · Desember 2026
-                                    </span>
-                                    <span className="text-xs font-semibold text-[#4B7B5D]">
-                                        Terkendali
-                                    </span>
+                    {/* KONTEN UTAMA HERO */}
+                    <section className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 pb-10 pt-24 sm:px-8 lg:pb-16 lg:pt-28">
+                        <div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                            {/* Kiri: Headline, Pill & Kontrol Slide */}
+                            <div className="lg:col-span-7">
+                                <h1 className="font-[Fraunces] text-3xl font-semibold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-[3.15rem]">
+                                    {currentSlide.title}
+                                </h1>
+
+                                <div className="mt-5 inline-flex items-center rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-xs">
+                                    {currentSlide.badge}
                                 </div>
 
-                                <div className="border-b border-black/5 py-4">
-                                    <p className="text-xs text-[#6B6560]">
-                                        Total Saldo Seluruh Dompet
-                                    </p>
-                                    <p className="mt-1 font-[Inter] text-3xl font-bold tabular-nums text-[#2B2724]">
-                                        Rp 6.820.000
-                                    </p>
-                                </div>
+                                <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">
+                                    {currentSlide.desc}
+                                </p>
 
-                                <div className="space-y-3 border-b border-black/5 py-4 text-sm">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[#6B6560]">
-                                            Patokan Uang Bulanan
-                                        </span>
-                                        <span className="font-[Inter] font-semibold tabular-nums text-[#2B2724]">
-                                            Rp 800.000
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[#6B6560]">
-                                            Pengeluaran Aktual
-                                        </span>
-                                        <span className="font-[Inter] font-semibold tabular-nums text-[#B54A3F]">
-                                            -Rp 180.000
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="font-medium text-[#2B2724]">
-                                            Sisa Jatah Bulan Ini
-                                        </span>
-                                        <span className="font-[Inter] font-bold tabular-nums text-[#4B7B5D]">
-                                            Rp 620.000
-                                        </span>
-                                    </div>
-                                    <div className="pt-1">
-                                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#F5F1EA]">
-                                            <div className="h-full w-[22.5%] rounded-full bg-[#4B7B5D]" />
+                                {/* Tombol Aksi + Kontrol Slide (< — • >) */}
+                                <div className="mt-7 flex flex-col items-stretch gap-4 sm:mt-8 sm:flex-row sm:items-center">
+                                    <div className="flex items-center gap-2.5">
+                                        <button
+                                            type="button"
+                                            onClick={handlePrevSlide}
+                                            aria-label="Slide sebelumnya"
+                                            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white/20"
+                                        >
+                                            <ChevronLeft className="h-4 w-4" />
+                                        </button>
+
+                                        <div className="flex items-center gap-1.5 px-1">
+                                            {heroSlides.map((slide, idx) => (
+                                                <button
+                                                    key={slide.badge}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setActiveSlide(idx)
+                                                    }
+                                                    aria-label={`Slide ${idx + 1}`}
+                                                    className={`h-2 rounded-full transition-all ${
+                                                        activeSlide === idx
+                                                            ? "w-6 bg-white"
+                                                            : "w-2 bg-white/40 hover:bg-white/70"
+                                                    }`}
+                                                />
+                                            ))}
                                         </div>
-                                        <p className="mt-1.5 text-right text-[11px] text-[#6B6560]">
-                                            22.5% terpakai
+
+                                        <button
+                                            type="button"
+                                            onClick={handleNextSlide}
+                                            aria-label="Slide berikutnya"
+                                            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white/20"
+                                        >
+                                            <ChevronRight className="h-4 w-4" />
+                                        </button>
+                                    </div>
+
+                                    {isAuthenticated ? (
+                                        <Link
+                                            href="/dashboard"
+                                            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C2632A] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#A34F1E] sm:w-auto sm:py-2.5 sm:text-sm"
+                                        >
+                                            <span>Buka Dashboard</span>
+                                            <ArrowRight className="h-4 w-4" />
+                                        </Link>
+                                    ) : (
+                                        <Link
+                                            href="/register"
+                                            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#C2632A] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#A34F1E] sm:w-auto sm:py-2.5 sm:text-sm"
+                                        >
+                                            <span>Mulai Catat Sekarang</span>
+                                            <ArrowRight className="h-4 w-4" />
+                                        </Link>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Kanan: Lembar Ringkasan Aplikasi */}
+                            <div className="lg:col-span-5">
+                                <div className="rounded-2xl border border-white/15 bg-white p-6 text-[#2B2724] shadow-2xl">
+                                    <div className="flex items-baseline justify-between border-b border-black/10 pb-3">
+                                        <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6560]">
+                                            Contoh · Desember 2026
+                                        </span>
+                                        <span className="text-xs font-semibold text-[#4B7B5D]">
+                                            Terkendali
+                                        </span>
+                                    </div>
+
+                                    <div className="border-b border-black/5 py-4">
+                                        <p className="text-xs text-[#6B6560]">
+                                            Total Saldo Seluruh Dompet
+                                        </p>
+                                        <p className="mt-1 font-[Inter] text-3xl font-bold tabular-nums text-[#2B2724]">
+                                            Rp 6.820.000
                                         </p>
                                     </div>
-                                </div>
 
-                                <div className="space-y-2.5 pt-4 text-xs">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[#2B2724]">
-                                            Gaji Bulanan · BCA
-                                        </span>
-                                        <span className="font-[Inter] font-semibold tabular-nums text-[#4B7B5D]">
-                                            +Rp 7.000.000
-                                        </span>
+                                    <div className="space-y-3 border-b border-black/5 py-4 text-sm">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-[#6B6560]">
+                                                Patokan Uang Bulanan
+                                            </span>
+                                            <span className="font-[Inter] font-semibold tabular-nums text-[#2B2724]">
+                                                Rp 800.000
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-[#6B6560]">
+                                                Pengeluaran Aktual
+                                            </span>
+                                            <span className="font-[Inter] font-semibold tabular-nums text-[#B54A3F]">
+                                                -Rp 180.000
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-medium text-[#2B2724]">
+                                                Sisa Jatah Bulan Ini
+                                            </span>
+                                            <span className="font-[Inter] font-bold tabular-nums text-[#4B7B5D]">
+                                                Rp 620.000
+                                            </span>
+                                        </div>
+                                        <div className="pt-1">
+                                            <div className="h-2 w-full overflow-hidden rounded-full bg-[#F5F1EA]">
+                                                <div className="h-full w-[22.5%] rounded-full bg-[#4B7B5D]" />
+                                            </div>
+                                            <p className="mt-1.5 text-right text-[11px] text-[#6B6560]">
+                                                22.5% terpakai
+                                            </p>
+                                        </div>
                                     </div>
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[#2B2724]">
-                                            Makan & Transportasi · Cash
-                                        </span>
-                                        <span className="font-[Inter] font-semibold tabular-nums text-[#B54A3F]">
-                                            -Rp 180.000
-                                        </span>
+
+                                    <div className="space-y-2.5 pt-4 text-xs">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-[#2B2724]">
+                                                Gaji Bulanan · BCA
+                                            </span>
+                                            <span className="font-[Inter] font-semibold tabular-nums text-[#4B7B5D]">
+                                                +Rp 7.000.000
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-[#2B2724]">
+                                                Makan & Transportasi · Cash
+                                            </span>
+                                            <span className="font-[Inter] font-semibold tabular-nums text-[#B54A3F]">
+                                                -Rp 180.000
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </section>
+                    </section>
+                </div>
 
                 {/* 3. ALUR CARA PENGGUNAAN */}
                 <section
