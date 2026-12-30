@@ -99,8 +99,58 @@ export default function Dashboard() {
                         <span>Periode: {currentMonthLabel}</span>
                     </div>
                 </div>
-                {/* 2. Kartu Metrik Utama (2x2 di Mobile, 4 Kolom di Desktop) */}
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                {/* 2. Kartu Metrik Utama */}
+                {/* 2a. Mobile: 1 Kartu Ringkas (Deep Forest Green, serasi dengan Uang Bulanan) */}
+                <div className="rounded-[24px] bg-[#244D3D] p-5 text-white shadow-sm lg:hidden">
+                    <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-medium text-white/80">
+                            Total saldo seluruh dompet
+                        </p>
+                        <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                isSurplus
+                                    ? "bg-white/15 text-white"
+                                    : "bg-[#B54A3F]/90 text-white"
+                            }`}
+                        >
+                            {isSurplus ? "Surplus" : "Defisit"}
+                        </span>
+                    </div>
+
+                    <div className="mt-1 font-[Inter] text-3xl font-bold tabular-nums tracking-tight text-white">
+                        {formatRupiah(summary.total_balance)}
+                    </div>
+
+                    <p className="mt-1 text-xs text-white/85">
+                        Arus kas bersih bulan ini:{" "}
+                        <span className="font-[Inter] font-semibold tabular-nums text-white">
+                            {isSurplus ? "+" : ""}
+                            {formatRupiah(summary.this_month_net)}
+                        </span>
+                    </p>
+
+                    <div className="mt-4 grid grid-cols-2 gap-3">
+                        <div className="rounded-2xl bg-[#FBF7F2] px-3.5 py-3">
+                            <span className="block text-[11px] font-medium text-[#6B6560]">
+                                Pemasukan
+                            </span>
+                            <span className="mt-0.5 block truncate font-[Inter] text-sm font-bold tabular-nums text-[#4B7B5D]">
+                                +{formatRupiah(summary.this_month_income)}
+                            </span>
+                        </div>
+                        <div className="rounded-2xl bg-[#FBF7F2] px-3.5 py-3">
+                            <span className="block text-[11px] font-medium text-[#6B6560]">
+                                Pengeluaran
+                            </span>
+                            <span className="mt-0.5 block truncate font-[Inter] text-sm font-bold tabular-nums text-[#B54A3F]">
+                                -{formatRupiah(summary.this_month_expense)}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 2b. Desktop: 4 Kartu Metrik */}
+                <div className="hidden gap-4 lg:grid lg:grid-cols-4">
                     {/* A. Total Saldo Seluruh Dompet */}
                     <Card className="flex flex-col justify-between p-3.5 sm:p-5">
                         <div className="flex items-start justify-between gap-2">

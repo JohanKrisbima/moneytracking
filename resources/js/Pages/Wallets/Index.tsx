@@ -1,6 +1,6 @@
 import { Head, router, usePage } from "@inertiajs/react";
-import { Landmark, Pencil, Plus, Trash2 } from "lucide-react";
-import { useMemo, useState, useEffect } from "react";
+import { Landmark, Plus, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import WalletFormModal from "@/Components/Wallet/WalletFormModal";
 
 import AppLayout from "@/Components/Layouts/AppLayout";
@@ -52,6 +52,8 @@ export default function Index() {
 
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [editingWallet, setEditingWallet] = useState<Wallet | null>(null);
+    const [mobileSearch, setMobileSearch] = useState(filters.search ?? "");
+    const isFirstMobileSearch = useRef(true);
 
     useEffect(() => {
         if (flash.success) {
@@ -61,6 +63,24 @@ export default function Index() {
             error(flash.error);
         }
     }, [flash.success, flash.error, success, error]);
+
+    useEffect(() => {
+        setMobileSearch(filters.search ?? "");
+    }, [filters.search]);
+
+    useEffect(() => {
+        if (isFirstMobileSearch.current) {
+            isFirstMobileSearch.current = false;
+            return;
+        }
+        if (mobileSearch === (filters.search ?? "")) return;
+
+        const timer = setTimeout(() => {
+            handleSearch(mobileSearch);
+        }, 400);
+
+        return () => clearTimeout(timer);
+    }, [mobileSearch]);
 
     const handleEdit = (wallet: Wallet) => {
         setEditingWallet(wallet);
@@ -157,18 +177,18 @@ export default function Index() {
 
             <div className="space-y-6">
                 {/* Header */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                             <h1 className="font-[Fraunces] text-3xl font-semibold text-[#2B2724] sm:text-4xl">
                                 Wallets
                             </h1>
-                            <span className="shrink-0 whitespace-nowrap rounded-full border border-[#C2632A]/20 bg-[#C2632A]/10 px-3 py-0.5 text-xs font-semibold text-[#C2632A]">
+                            <span className="hidden shrink-0 whitespace-nowrap rounded-full border border-[#C2632A]/20 bg-[#C2632A]/10 px-3 py-0.5 text-xs font-semibold text-[#C2632A] md:inline-block">
                                 {wallets.total} Dompet
                             </span>
                         </div>
 
-                        <p className="mt-1.5 text-sm text-[#6B6560]">
+                        <p className="mt-1 text-sm text-[#6B6560]">
                             Kelola sumber uang dan alokasi dana yang kamu
                             miliki.
                         </p>
@@ -176,15 +196,156 @@ export default function Index() {
 
                     <Button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="w-full justify-center gap-1.5 whitespace-nowrap shadow-sm shadow-[#C2632A]/20 sm:w-auto"
+                        className="w-full justify-center gap-1.5 rounded-full bg-[#A9501F] py-3 whitespace-nowrap shadow-sm shadow-[#A9501F]/20 hover:bg-[#8E4118] sm:w-auto sm:rounded-xl sm:py-2.5"
                     >
                         <Plus className="h-4 w-4" />
                         <span>Tambah Wallet</span>
                     </Button>
                 </div>
 
-                {/* Table */}
-                <Card>
+                {/* MOBILE LAYOUT (Bersih langsung di atas kanvas krem) */}
+                <div className="space-y-4 md:hidden">
+                    {/* Search Input */}
+                    <div className="relative">
+                        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B6560]/70" />
+                        <input
+                            type="text"
+                            value={mobileSearch}
+                            onChange={(e) => setMobileSearch(e.target.value)}
+                            placeholder="Cari wallet..."
+                            className="w-full rounded-2xl border border-black/10 bg-white py-3 pl-11 pr-10 text-sm text-[#2B2724] shadow-2xs outline-none transition placeholder:text-[#6B6560]/70 focus:border-[#C2632A] focus:ring-2 focus:ring-[#C2632A]/15"
+                        />
+                        {mobileSearch && (
+                            <button
+                                type="button"
+                                onClick={() => setMobileSearch("")}
+                                aria-label="Hapus pencarian"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#6B6560]"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Meta Count */}
+                    <div className="px-1 text-xs text-[#6B6560]">
+                        {wallets.total} dompet
+                    </div>
+
+                    {/* Segmented Pill Tabs */}
+                    <div className="flex items-center gap-0.5 rounded-full bg-[#EAE3D8] p-1">
+                        {walletTypeOptions.map((option) => {
+                            const isActive =
+                                (filters.type ?? "") === option.value;
+                            return (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    onClick={() =>
+                                        handleTypeFilter(option.value)
+                                    }
+                                    className={`flex-1 whitespace-nowrap rounded-full py-2 text-[11px] font-semibold transition ${
+                                        isActive
+                                            ? "bg-white text-[#A9501F] shadow-xs"
+                                            : "text-[#6B6560] hover:text-[#2B2724]"
+                                    }`}
+                                >
+                                    {option.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Daftar Kartu Wallet */}
+                    {wallets.data.length === 0 ? (
+                        <div className="rounded-[20px] border border-black/5 bg-white px-5 py-10 text-center text-sm text-[#6B6560]">
+                            Belum ada wallet yang sesuai filter.
+                        </div>
+                    ) : (
+                        <div className="space-y-3">
+                            {wallets.data.map((wallet) => {
+                                const config = walletTypeConfig[
+                                    wallet.type
+                                ] || {
+                                    label: wallet.type,
+                                    sublabel: "Dompet",
+                                    icon: Landmark,
+                                    iconBg: "bg-stone-500/10",
+                                    iconColor: "text-stone-600",
+                                };
+                                const Icon = config.icon;
+
+                                return (
+                                    <div
+                                        key={wallet.id}
+                                        className="space-y-3 rounded-[20px] border border-black/5 bg-white p-4 shadow-2xs"
+                                    >
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="flex min-w-0 items-center gap-3">
+                                                <div
+                                                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${config.iconBg} ${config.iconColor}`}
+                                                >
+                                                    <Icon className="h-5 w-5" />
+                                                </div>
+                                                <div className="min-w-0">
+                                                    <p className="truncate text-sm font-semibold text-[#2B2724]">
+                                                        {wallet.name}
+                                                    </p>
+                                                    <p className="truncate text-xs text-[#6B6560]">
+                                                        {config.sublabel} ·{" "}
+                                                        {config.label}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <span className="shrink-0 font-[Inter] text-sm font-bold tabular-nums text-[#2B2724]">
+                                                {formatRupiah(
+                                                    wallet.balance ?? 0,
+                                                )}
+                                            </span>
+                                        </div>
+
+                                        <div className="flex items-center justify-end gap-2 border-t border-black/5 pt-3">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleEdit(wallet)
+                                                }
+                                                className="rounded-xl bg-[#EFEAE1] px-4 py-1.5 text-xs font-semibold text-[#2B2724] transition hover:bg-[#E4DDD1]"
+                                            >
+                                                Ubah
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleDelete(wallet)
+                                                }
+                                                className="rounded-xl bg-[#FCECEB] px-4 py-1.5 text-xs font-semibold text-[#B54A3F] transition hover:bg-[#F8DADA]"
+                                            >
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    <DataTablePagination
+                        currentPage={wallets.current_page}
+                        lastPage={wallets.last_page}
+                        total={wallets.total}
+                        from={wallets.from}
+                        to={wallets.to}
+                        search={filters.search ?? ""}
+                        sort={filters.sort}
+                        direction={filters.direction}
+                        type={filters.type}
+                    />
+                </div>
+
+                {/* DESKTOP TABLE CARD */}
+                <Card className="hidden md:block">
                     <DataTable
                         data={wallets.data}
                         columns={columns}
@@ -201,86 +362,6 @@ export default function Index() {
                                 onChange={handleTypeFilter}
                             />
                         }
-                        renderMobileRow={(wallet) => {
-                            const config = walletTypeConfig[wallet.type] || {
-                                label: wallet.type,
-                                sublabel: "Dompet",
-                                icon: Landmark,
-                                iconBg: "bg-stone-500/10",
-                                iconColor: "text-stone-600",
-                                badgeBg: "bg-stone-500/10 border-stone-200",
-                                badgeText: "text-stone-700",
-                                badgeDot: "bg-stone-500",
-                            };
-                            const Icon = config.icon;
-
-                            return (
-                                <div className="space-y-3 rounded-2xl border border-black/5 bg-white/75 p-4 shadow-xs">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="flex min-w-0 items-center gap-3">
-                                            <div
-                                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black/5 ${config.iconBg} ${config.iconColor}`}
-                                            >
-                                                <Icon className="h-5 w-5" />
-                                            </div>
-                                            <div className="min-w-0">
-                                                <p className="truncate font-semibold text-[#2B2724]">
-                                                    {wallet.name}
-                                                </p>
-                                                <p className="text-xs text-[#6B6560]">
-                                                    {config.sublabel}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        <span
-                                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${config.badgeBg} ${config.badgeText}`}
-                                        >
-                                            <span
-                                                className={`h-1.5 w-1.5 rounded-full ${config.badgeDot}`}
-                                            />
-                                            {config.label}
-                                        </span>
-                                    </div>
-
-                                    <div className="flex items-center justify-between border-t border-black/5 pt-3">
-                                        <div>
-                                            <span className="block text-[11px] text-[#6B6560]">
-                                                Saldo Saat Ini
-                                            </span>
-                                            <span className="font-[Inter] text-sm font-bold tabular-nums text-[#2B2724]">
-                                                {formatRupiah(
-                                                    wallet.balance ?? 0,
-                                                )}
-                                            </span>
-                                        </div>
-
-                                        <div className="flex items-center gap-1.5">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    handleEdit(wallet)
-                                                }
-                                                aria-label={`Edit ${wallet.name}`}
-                                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 bg-white text-[#2B2724] transition hover:border-[#C2632A] hover:text-[#C2632A]"
-                                            >
-                                                <Pencil className="h-3.5 w-3.5" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    handleDelete(wallet)
-                                                }
-                                                aria-label={`Hapus ${wallet.name}`}
-                                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200/70 bg-red-50/70 text-red-600 transition hover:bg-red-100"
-                                            >
-                                                <Trash2 className="h-3.5 w-3.5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        }}
                     />
                     <DataTablePagination
                         currentPage={wallets.current_page}

@@ -2,13 +2,12 @@ import { Head, router, usePage } from "@inertiajs/react";
 import {
     ArrowDownLeft,
     ArrowUpRight,
-    Calendar,
-    Pencil,
     Plus,
-    Trash2,
-    Wallet as WalletIcon,
+    RotateCcw,
+    Search,
+    X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import AppLayout from "@/Components/Layouts/AppLayout";
 import Button from "@/Components/UI/Button";
@@ -24,7 +23,18 @@ import type { Category } from "@/Types/category";
 import type { Transaction } from "@/Types/transaction";
 import type { Wallet } from "@/Types/wallet";
 import { formatRupiah } from "@/Utils/currency";
-import { formatDate } from "@/Utils/date";
+
+function formatFullDateHeading(dateStr: string): string {
+    const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return dateStr;
+
+    return new Intl.DateTimeFormat("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+    }).format(date);
+}
 
 type PaginatedData<T> = {
     data: T[];
@@ -47,6 +57,8 @@ type PageProps = {
         type?: string;
         wallet_id?: string;
         category_id?: string;
+        start_date?: string;
+        end_date?: string;
     };
     flash: {
         success?: string;
@@ -62,6 +74,28 @@ export default function Index() {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [editingTransaction, setEditingTransaction] =
         useState<Transaction | null>(null);
+    const [mobileSearch, setMobileSearch] = useState(filters.search ?? "");
+    const isFirstMobileSearch = useRef(true);
+
+    // Sinkronkan input search mobile saat filters.search berubah dari luar
+    useEffect(() => {
+        setMobileSearch(filters.search ?? "");
+    }, [filters.search]);
+
+    // Debounce pencarian di mobile agar sama responsifnya dengan DataTable
+    useEffect(() => {
+        if (isFirstMobileSearch.current) {
+            isFirstMobileSearch.current = false;
+            return;
+        }
+        if (mobileSearch === (filters.search ?? "")) return;
+
+        const timer = setTimeout(() => {
+            visitWithFilters({ search: mobileSearch });
+        }, 400);
+
+        return () => clearTimeout(timer);
+    }, [mobileSearch]);
 
     // Menampilkan popup SweetAlert jika ada flash message sukses/error dari backend
     useEffect(() => {
@@ -77,14 +111,33 @@ export default function Index() {
         setEditingTransaction(transaction);
     };
 
-    const handleSearch = (value: string) => {
+    const visitWithFilters = (overrides: {
+        search?: string;
+        sort?: string;
+        direction?: "asc" | "desc";
+        type?: string;
+        start_date?: string;
+        end_date?: string;
+    }) => {
+        const next = {
+            search: filters.search,
+            sort: filters.sort,
+            direction: filters.direction,
+            type: filters.type,
+            start_date: filters.start_date,
+            end_date: filters.end_date,
+            ...overrides,
+        };
+
         router.get(
             "/transactions",
             {
-                search: value || undefined,
-                sort: filters.sort || undefined,
-                direction: filters.direction || undefined,
-                type: filters.type || undefined,
+                search: next.search || undefined,
+                sort: next.sort || undefined,
+                direction: next.direction || undefined,
+                type: next.type || undefined,
+                start_date: next.start_date || undefined,
+                end_date: next.end_date || undefined,
                 page: 1,
             },
             {
@@ -93,43 +146,32 @@ export default function Index() {
                 replace: true,
             },
         );
+    };
+
+    const handleSearch = (value: string) => {
+        visitWithFilters({ search: value });
     };
 
     const handleSort = (sort?: string, direction?: "asc" | "desc") => {
-        router.get(
-            "/transactions",
-            {
-                search: filters.search || undefined,
-                sort: sort || undefined,
-                direction: direction || undefined,
-                type: filters.type || undefined,
-                page: 1,
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true,
-            },
-        );
+        visitWithFilters({ sort, direction });
     };
 
     const handleTypeFilter = (type: string) => {
-        router.get(
-            "/transactions",
-            {
-                search: filters.search || undefined,
-                sort: filters.sort || undefined,
-                direction: filters.direction || undefined,
-                type: type || undefined,
-                page: 1,
-            },
-            {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true,
-            },
-        );
+        visitWithFilters({ type });
     };
+
+    const handleDateChange = (
+        key: "start_date" | "end_date",
+        value: string,
+    ) => {
+        visitWithFilters({ [key]: value });
+    };
+
+    const handleResetDate = () => {
+        visitWithFilters({ start_date: "", end_date: "" });
+    };
+
+    const hasDateFilter = Boolean(filters.start_date || filters.end_date);
 
     const handleDelete = async (transaction: Transaction) => {
         const isConfirmed = await confirm({
@@ -165,18 +207,18 @@ export default function Index() {
 
             <div className="space-y-6">
                 {/* Header */}
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                             <h1 className="font-[Fraunces] text-3xl font-semibold text-[#2B2724] sm:text-4xl">
                                 Transaksi
                             </h1>
-                            <span className="shrink-0 whitespace-nowrap rounded-full border border-[#C2632A]/20 bg-[#C2632A]/10 px-3 py-0.5 text-xs font-semibold text-[#C2632A]">
+                            <span className="hidden shrink-0 whitespace-nowrap rounded-full border border-[#C2632A]/20 bg-[#C2632A]/10 px-3 py-0.5 text-xs font-semibold text-[#C2632A] md:inline-block">
                                 {transactions.total} Transaksi
                             </span>
                         </div>
 
-                        <p className="mt-1.5 text-sm text-[#6B6560]">
+                        <p className="mt-1 text-sm text-[#6B6560]">
                             Pantau dan catat seluruh riwayat arus kas masuk dan
                             keluar kamu.
                         </p>
@@ -184,15 +226,288 @@ export default function Index() {
 
                     <Button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="w-full justify-center gap-1.5 whitespace-nowrap shadow-sm shadow-[#C2632A]/20 sm:w-auto"
+                        className="w-full justify-center gap-1.5 rounded-full bg-[#A9501F] py-3 whitespace-nowrap shadow-sm shadow-[#A9501F]/20 hover:bg-[#8E4118] sm:w-auto sm:rounded-xl sm:py-2.5"
                     >
                         <Plus className="h-4 w-4" />
                         <span>Tambah Transaksi</span>
                     </Button>
                 </div>
 
-                {/* Table Card */}
-                <Card>
+                {/* MOBILE LAYOUT (Bersih langsung di atas kanvas krem) */}
+                <div className="space-y-4 md:hidden">
+                    {/* Search Input */}
+                    <div className="relative">
+                        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B6560]/70" />
+                        <input
+                            type="text"
+                            value={mobileSearch}
+                            onChange={(e) => setMobileSearch(e.target.value)}
+                            placeholder="Cari catatan, kategori, dompet..."
+                            className="w-full rounded-2xl border border-black/10 bg-white py-3 pl-11 pr-10 text-sm text-[#2B2724] shadow-2xs outline-none transition placeholder:text-[#6B6560]/70 focus:border-[#C2632A] focus:ring-2 focus:ring-[#C2632A]/15"
+                        />
+                        {mobileSearch && (
+                            <button
+                                type="button"
+                                onClick={() => setMobileSearch("")}
+                                aria-label="Hapus pencarian"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#6B6560]"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Date Range (2 Kotak Label Atas) */}
+                    <div className="grid grid-cols-2 gap-3">
+                        <label className="block rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 shadow-2xs">
+                            <span className="block text-[11px] font-medium text-[#6B6560]">
+                                Dari
+                            </span>
+                            <input
+                                type="date"
+                                value={filters.start_date ?? ""}
+                                max={filters.end_date || undefined}
+                                onChange={(e) =>
+                                    handleDateChange(
+                                        "start_date",
+                                        e.target.value,
+                                    )
+                                }
+                                className="mt-0.5 w-full min-w-0 bg-transparent text-xs font-semibold text-[#2B2724] focus:outline-hidden"
+                            />
+                        </label>
+
+                        <label className="block rounded-2xl border border-black/10 bg-white px-3.5 py-2.5 shadow-2xs">
+                            <span className="block text-[11px] font-medium text-[#6B6560]">
+                                Sampai
+                            </span>
+                            <input
+                                type="date"
+                                value={filters.end_date ?? ""}
+                                min={filters.start_date || undefined}
+                                onChange={(e) =>
+                                    handleDateChange("end_date", e.target.value)
+                                }
+                                className="mt-0.5 w-full min-w-0 bg-transparent text-xs font-semibold text-[#2B2724] focus:outline-hidden"
+                            />
+                        </label>
+                    </div>
+
+                    {/* Meta Bar: Jumlah Transaksi + Reset Tanggal */}
+                    <div className="flex items-center justify-between px-1 text-xs">
+                        <span className="text-[#6B6560]">
+                            {transactions.total} transaksi
+                        </span>
+                        {hasDateFilter && (
+                            <button
+                                type="button"
+                                onClick={handleResetDate}
+                                className="font-semibold text-[#A9501F] transition hover:underline"
+                            >
+                                Reset tanggal
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Segmented Pill Tabs */}
+                    <div className="grid grid-cols-3 rounded-full bg-[#EAE3D8] p-1">
+                        {transactionTypeOptions.map((option) => {
+                            const isActive =
+                                (filters.type ?? "") === option.value;
+                            return (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    onClick={() =>
+                                        handleTypeFilter(option.value)
+                                    }
+                                    className={`rounded-full py-2 text-xs font-semibold transition ${
+                                        isActive
+                                            ? "bg-white text-[#A9501F] shadow-xs"
+                                            : "text-[#6B6560] hover:text-[#2B2724]"
+                                    }`}
+                                >
+                                    {option.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Daftar Kartu Transaksi Dikelompokkan per Tanggal */}
+                    {transactions.data.length === 0 ? (
+                        <div className="rounded-[20px] border border-black/5 bg-white px-5 py-10 text-center text-sm text-[#6B6560]">
+                            Belum ada transaksi yang sesuai filter.
+                        </div>
+                    ) : (
+                        <div className="space-y-4">
+                            {transactions.data.map((tx, idx) => {
+                                const isExpense = tx.type === "expense";
+                                const currentDayKey = (
+                                    tx.transaction_date || ""
+                                ).substring(0, 10);
+                                const prevDayKey =
+                                    idx > 0
+                                        ? (
+                                              transactions.data[idx - 1]
+                                                  .transaction_date || ""
+                                          ).substring(0, 10)
+                                        : null;
+                                const showDateHeader =
+                                    currentDayKey !== prevDayKey;
+
+                                return (
+                                    <div key={tx.id} className="space-y-2">
+                                        {showDateHeader && (
+                                            <p className="px-1 text-xs font-semibold text-[#6B6560]">
+                                                {formatFullDateHeading(
+                                                    tx.transaction_date,
+                                                )}
+                                            </p>
+                                        )}
+
+                                        <div className="space-y-3 rounded-[20px] border border-black/5 bg-white p-4 shadow-2xs">
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="flex min-w-0 items-center gap-3">
+                                                    <div
+                                                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                                                            isExpense
+                                                                ? "bg-[#FCECEB] text-[#B54A3F]"
+                                                                : "bg-[#E7F3EC] text-[#4B7B5D]"
+                                                        }`}
+                                                    >
+                                                        {isExpense ? (
+                                                            <ArrowUpRight className="h-4 w-4" />
+                                                        ) : (
+                                                            <ArrowDownLeft className="h-4 w-4" />
+                                                        )}
+                                                    </div>
+
+                                                    <div className="min-w-0">
+                                                        <p className="truncate text-sm font-semibold text-[#2B2724]">
+                                                            {tx.category?.name ||
+                                                                "Tanpa Kategori"}
+                                                        </p>
+                                                        <p className="truncate text-xs text-[#6B6560]">
+                                                            {tx.wallet?.name ||
+                                                                "Dompet"}{" "}
+                                                            ·{" "}
+                                                            {isExpense
+                                                                ? "Pengeluaran"
+                                                                : "Pemasukan"}
+                                                        </p>
+                                                        {tx.description && (
+                                                            <p className="mt-0.5 truncate text-[11px] text-[#6B6560]/80">
+                                                                {tx.description}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                <span
+                                                    className={`shrink-0 font-[Inter] text-sm font-bold tabular-nums ${
+                                                        isExpense
+                                                            ? "text-[#B54A3F]"
+                                                            : "text-[#4B7B5D]"
+                                                    }`}
+                                                >
+                                                    {isExpense ? "-" : "+"}
+                                                    {formatRupiah(tx.amount)}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex items-center justify-end gap-2 border-t border-black/5 pt-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleEdit(tx)
+                                                    }
+                                                    className="rounded-xl bg-[#EFEAE1] px-4 py-1.5 text-xs font-semibold text-[#2B2724] transition hover:bg-[#E4DDD1]"
+                                                >
+                                                    Ubah
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleDelete(tx)
+                                                    }
+                                                    className="rounded-xl bg-[#FCECEB] px-4 py-1.5 text-xs font-semibold text-[#B54A3F] transition hover:bg-[#F8DADA]"
+                                                >
+                                                    Hapus
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    <DataTablePagination
+                        currentPage={transactions.current_page}
+                        lastPage={transactions.last_page}
+                        total={transactions.total}
+                        from={transactions.from}
+                        to={transactions.to}
+                        search={filters.search ?? ""}
+                        sort={filters.sort}
+                        direction={filters.direction}
+                        type={filters.type}
+                        extraParams={{
+                            start_date: filters.start_date || undefined,
+                            end_date: filters.end_date || undefined,
+                        }}
+                    />
+                </div>
+
+                {/* DESKTOP TABLE CARD */}
+                <Card className="hidden space-y-4 md:block">
+                    {/* Filter Rentang Tanggal Desktop */}
+                    <div className="flex flex-wrap items-center gap-3">
+                        <label className="flex items-center gap-2 rounded-xl border border-black/10 bg-white/75 px-3 py-2 text-xs shadow-2xs">
+                            <span className="shrink-0 font-semibold text-[#6B6560]">
+                                Dari
+                            </span>
+                            <input
+                                type="date"
+                                value={filters.start_date ?? ""}
+                                max={filters.end_date || undefined}
+                                onChange={(e) =>
+                                    handleDateChange(
+                                        "start_date",
+                                        e.target.value,
+                                    )
+                                }
+                                className="bg-transparent font-medium text-[#2B2724] focus:outline-hidden"
+                            />
+                        </label>
+
+                        <label className="flex items-center gap-2 rounded-xl border border-black/10 bg-white/75 px-3 py-2 text-xs shadow-2xs">
+                            <span className="shrink-0 font-semibold text-[#6B6560]">
+                                Sampai
+                            </span>
+                            <input
+                                type="date"
+                                value={filters.end_date ?? ""}
+                                min={filters.start_date || undefined}
+                                onChange={(e) =>
+                                    handleDateChange("end_date", e.target.value)
+                                }
+                                className="bg-transparent font-medium text-[#2B2724] focus:outline-hidden"
+                            />
+                        </label>
+
+                        {hasDateFilter && (
+                            <button
+                                type="button"
+                                onClick={handleResetDate}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-black/10 bg-white/75 px-3 py-2 text-xs font-semibold text-[#C2632A] transition hover:bg-white"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                <span>Reset Tanggal</span>
+                            </button>
+                        )}
+                    </div>
+
                     <DataTable
                         data={transactions.data}
                         columns={columns}
@@ -209,89 +524,6 @@ export default function Index() {
                                 onChange={handleTypeFilter}
                             />
                         }
-                        renderMobileRow={(tx) => {
-                            const isExpense = tx.type === "expense";
-
-                            return (
-                                <div className="space-y-3 rounded-2xl border border-black/5 bg-white/75 p-4 shadow-xs">
-                                    <div className="flex items-start justify-between gap-3">
-                                        <div className="flex min-w-0 items-center gap-3">
-                                            <div
-                                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-                                                    isExpense
-                                                        ? "border-rose-200/60 bg-rose-500/10 text-rose-600"
-                                                        : "border-emerald-200/60 bg-emerald-500/10 text-emerald-600"
-                                                }`}
-                                            >
-                                                {isExpense ? (
-                                                    <ArrowUpRight className="h-4 w-4" />
-                                                ) : (
-                                                    <ArrowDownLeft className="h-4 w-4" />
-                                                )}
-                                            </div>
-                                            <div className="min-w-0">
-                                                <p className="truncate font-semibold text-[#2B2724]">
-                                                    {tx.category?.name ||
-                                                        "Tanpa Kategori"}
-                                                </p>
-                                                {tx.description && (
-                                                    <p className="truncate text-xs text-[#6B6560]">
-                                                        {tx.description}
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        <span
-                                            className={`shrink-0 font-[Inter] text-sm font-bold tabular-nums ${
-                                                isExpense
-                                                    ? "text-[#B54A3F]"
-                                                    : "text-[#4B7B5D]"
-                                            }`}
-                                        >
-                                            {isExpense ? "-" : "+"}
-                                            {formatRupiah(tx.amount)}
-                                        </span>
-                                    </div>
-
-                                    <div className="flex items-center justify-between gap-2 border-t border-black/5 pt-2.5">
-                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6B6560]">
-                                            <span className="inline-flex items-center gap-1">
-                                                <Calendar className="h-3.5 w-3.5 text-[#C2632A]" />
-                                                {formatDate(
-                                                    tx.transaction_date,
-                                                )}
-                                            </span>
-                                            {tx.wallet?.name && (
-                                                <span className="inline-flex items-center gap-1">
-                                                    <WalletIcon className="h-3.5 w-3.5 text-[#6B6560]" />
-                                                    {tx.wallet.name}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        <div className="flex shrink-0 items-center gap-1.5">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleEdit(tx)}
-                                                aria-label="Edit transaksi"
-                                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 bg-white text-[#2B2724] transition hover:border-[#C2632A] hover:text-[#C2632A]"
-                                            >
-                                                <Pencil className="h-3.5 w-3.5" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleDelete(tx)}
-                                                aria-label="Hapus transaksi"
-                                                className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-200/70 bg-red-50/70 text-red-600 transition hover:bg-red-100"
-                                            >
-                                                <Trash2 className="h-3.5 w-3.5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        }}
                     />
                     <DataTablePagination
                         currentPage={transactions.current_page}
@@ -303,6 +535,10 @@ export default function Index() {
                         sort={filters.sort}
                         direction={filters.direction}
                         type={filters.type}
+                        extraParams={{
+                            start_date: filters.start_date || undefined,
+                            end_date: filters.end_date || undefined,
+                        }}
                     />
                 </Card>
             </div>

@@ -75,7 +75,7 @@ export default function ReportsIndex() {
                     </div>
 
                     {/* Area Kontrol Filter */}
-                    <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+                    <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
                         {/* Filter Bulan */}
                         <div className="flex items-center gap-2 rounded-xl border border-black/10 bg-white/90 px-3 py-2 shadow-xs">
                             <Calendar className="h-4 w-4 shrink-0 text-[#C2632A]" />
@@ -85,7 +85,7 @@ export default function ReportsIndex() {
                                 onChange={(e) =>
                                     handleFilterChange("month", e.target.value)
                                 }
-                                className="w-full bg-transparent text-xs font-semibold text-[#2B2724] focus:outline-hidden sm:w-auto"
+                                className="w-full min-w-0 bg-transparent text-xs font-semibold text-[#2B2724] focus:outline-hidden sm:w-auto"
                             />
                         </div>
 
@@ -100,7 +100,7 @@ export default function ReportsIndex() {
                                         e.target.value,
                                     )
                                 }
-                                className="w-full bg-transparent text-xs font-semibold text-[#2B2724] focus:outline-hidden sm:w-auto"
+                                className="w-full min-w-0 bg-transparent text-xs font-semibold text-[#2B2724] focus:outline-hidden sm:w-auto"
                             >
                                 <option value="">Semua Dompet</option>
                                 {wallets.map((wallet) => (
@@ -114,7 +114,7 @@ export default function ReportsIndex() {
                         {/* Tombol Export Excel (pakai <a> biasa, bukan <Link> Inertia!) */}
                         <a
                             href={exportUrl}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C2632A] px-3.5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#A34F1E] sm:w-auto sm:py-2"
+                            className="col-span-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#C2632A] px-3.5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#A34F1E] sm:w-auto sm:py-2"
                         >
                             <Download className="h-4 w-4" />
                             <span>Export Excel</span>
@@ -122,8 +122,56 @@ export default function ReportsIndex() {
                     </div>
                 </div>
 
-                {/* 2. Kartu Metrik Ringkasan (4 Kolom) */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {/* 2. Kartu Metrik Ringkasan */}
+                {/* 2a. Mobile: 1 Kartu Ringkas (Deep Forest Green / Brick jika defisit) */}
+                <div
+                    className={`rounded-[24px] p-5 text-white shadow-sm lg:hidden ${
+                        isSurplus ? "bg-[#244D3D]" : "bg-[#9B3B31]"
+                    }`}
+                >
+                    <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-medium text-white/80">
+                            Arus kas bersih ({filters.month})
+                        </p>
+                        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                            {isSurplus ? "Surplus" : "Defisit"}
+                        </span>
+                    </div>
+
+                    <div className="mt-1 font-[Inter] text-3xl font-bold tabular-nums tracking-tight text-white">
+                        {isSurplus ? "+" : "-"}
+                        {formatRupiah(Math.abs(summary.net))}
+                    </div>
+
+                    <p className="mt-1 text-xs text-white/85">
+                        Rata-rata pengeluaran:{" "}
+                        <span className="font-[Inter] font-semibold tabular-nums text-white">
+                            {formatRupiah(summary.avg_daily_exp)} / hari
+                        </span>
+                    </p>
+
+                    <div className="mt-4 grid grid-cols-2 gap-3">
+                        <div className="rounded-2xl bg-[#FBF7F2] px-3.5 py-3">
+                            <span className="block text-[11px] font-medium text-[#6B6560]">
+                                Pemasukan
+                            </span>
+                            <span className="mt-0.5 block truncate font-[Inter] text-sm font-bold tabular-nums text-[#4B7B5D]">
+                                +{formatRupiah(summary.income)}
+                            </span>
+                        </div>
+                        <div className="rounded-2xl bg-[#FBF7F2] px-3.5 py-3">
+                            <span className="block text-[11px] font-medium text-[#6B6560]">
+                                Pengeluaran
+                            </span>
+                            <span className="mt-0.5 block truncate font-[Inter] text-sm font-bold tabular-nums text-[#B54A3F]">
+                                -{formatRupiah(summary.expense)}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 2b. Desktop: 4 Kolom */}
+                <div className="hidden gap-4 lg:grid lg:grid-cols-4">
                     {/* A. Pemasukan */}
                     <Card className="flex flex-col justify-between p-5">
                         <div className="flex items-center justify-between">

@@ -11,6 +11,7 @@ type DataTablePaginationProps = {
     sort?: string;
     direction?: "asc" | "desc";
     type?: string;
+    extraParams?: Record<string, string | undefined>;
 };
 
 export default function DataTablePagination({
@@ -23,6 +24,7 @@ export default function DataTablePagination({
     sort,
     direction,
     type,
+    extraParams,
 }: DataTablePaginationProps) {
     const goToPage = (page: number) => {
         if (page < 1 || page > lastPage || page === currentPage) {
@@ -37,6 +39,7 @@ export default function DataTablePagination({
                 sort: sort || undefined,
                 direction: direction || undefined,
                 type: type || undefined,
+                ...extraParams,
             },
             {
                 preserveState: true,

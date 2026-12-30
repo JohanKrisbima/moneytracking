@@ -4,7 +4,6 @@ import {
     ChevronDown,
     Clock3,
     LogOut,
-    Menu,
     UserPen,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -89,19 +88,10 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
     return (
         <>
-            <header className="sticky top-4 z-30 mb-6 rounded-[24px] border border-white/35 bg-[var(--glass-surface)] px-4 py-3 shadow-[var(--shadow-card)] backdrop-blur-[16px] backdrop-saturate-[140%] sm:px-5">
+            <header className="relative z-30 mb-5 rounded-[20px] border border-white/35 bg-[var(--glass-surface)] px-4 py-2.5 shadow-[var(--shadow-card)] backdrop-blur-[16px] backdrop-saturate-[140%] sm:px-5 lg:sticky lg:top-4 lg:mb-6 lg:rounded-[24px] lg:py-3">
                 <div className="flex min-h-12 items-center justify-between gap-4">
                     {/* Left */}
                     <div className="flex items-center gap-3">
-                        {/* Mobile menu */}
-                        <button
-                            type="button"
-                            onClick={onMenuClick}
-                            className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--secondary)] transition hover:bg-black/5 lg:hidden"
-                        >
-                            <Menu size={20} />
-                        </button>
-
                         {/* System (Mobile brand label) */}
                         <div className="flex items-center gap-2 sm:hidden">
                             <span className="h-2 w-2 rounded-full bg-[var(--income)]" />

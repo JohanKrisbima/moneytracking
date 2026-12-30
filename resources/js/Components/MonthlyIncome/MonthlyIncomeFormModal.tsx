@@ -2,6 +2,7 @@ import { useForm } from "@inertiajs/react";
 import { useEffect, type FormEvent } from "react";
 
 import Button from "@/Components/UI/Button";
+import CurrencyInput from "@/Components/UI/CurrencyInput";
 import Input from "@/Components/UI/Input";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
@@ -106,15 +107,12 @@ export default function MonthlyIncomeFormModal({
                     />
                 </div>
 
-                <Input
+                <CurrencyInput
                     label="Nominal Uang Bulanan"
                     name="amount"
-                    type="number"
-                    min={1}
-                    step="any"
-                    placeholder="Contoh: 5000000"
+                    placeholder="Contoh: 5.000.000"
                     value={data.amount}
-                    onChange={(e) => setData("amount", e.target.value)}
+                    onValueChange={(val) => setData("amount", val)}
                     error={errors.amount}
                 />
 

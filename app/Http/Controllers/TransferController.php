@@ -16,6 +16,8 @@ class TransferController extends Controller
         $sort = $request->input('sort', 'transfer_date');
         $direction = $request->input('direction', 'desc');
         $walletId = $request->input('wallet_id');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
 
         $allowedSorts = ['transfer_date', 'amount', 'created_at'];
         if (! in_array($sort, $allowedSorts, true)) {
@@ -51,6 +53,15 @@ class TransferController extends Controller
                     });
                 }
             )
+            // Filter rentang tanggal (Dari - Sampai)
+            ->when(
+                $request->filled('start_date'),
+                fn($query) => $query->whereDate('transfer_date', '>=', $startDate)
+            )
+            ->when(
+                $request->filled('end_date'),
+                fn($query) => $query->whereDate('transfer_date', '<=', $endDate)
+            )
             ->orderBy($sort, $direction)
             ->paginate(10)
             ->withQueryString();
@@ -61,10 +72,12 @@ class TransferController extends Controller
             // Master data dompet untuk pilihan dropdown modal transfer
             'wallets'   => $request->user()->wallets()->orderBy('name')->get(['id', 'name', 'type']),
             'filters'   => [
-                'search'    => $request->input('search'),
-                'sort'      => $request->input('sort'),
-                'direction' => $request->input('direction'),
-                'wallet_id' => $walletId,
+                'search'     => $request->input('search'),
+                'sort'       => $request->input('sort'),
+                'direction'  => $request->input('direction'),
+                'wallet_id'  => $walletId,
+                'start_date' => $startDate,
+                'end_date'   => $endDate,
             ],
         ]);
     }

@@ -1,4 +1,6 @@
 import { ReactNode, useState } from "react";
+import MobileBottomNav from "./MobileBottomNav";
+import MobileMenuSheet from "./MobileMenuSheet";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 
@@ -13,26 +15,22 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <div className="min-h-screen bg-[var(--background)] text-[var(--on-surface)]">
             <Sidebar />
 
-            {/* Mobile sidebar overlay */}
+            {/* Mobile menu overlay */}
             {sidebarOpen && (
                 <div
-                    className="fixed inset-0 z-40 bg-black/20 lg:hidden"
+                    className="fixed inset-0 z-[45] bg-black/35 backdrop-blur-[2px] lg:hidden"
                     onClick={() => setSidebarOpen(false)}
                 />
             )}
 
-            {/* Mobile sidebar */}
-            {sidebarOpen && (
-                <div className="fixed inset-y-4 left-4 z-50 w-[280px] lg:hidden">
-                    <Sidebar
-                        mobile
-                        onClose={() => setSidebarOpen(false)}
-                    />
-                </div>
-            )}
+            {/* Mobile Bottom Sheet Menu */}
+            <MobileMenuSheet
+                isOpen={sidebarOpen}
+                onClose={() => setSidebarOpen(false)}
+            />
 
             <div className="min-h-screen lg:pl-[312px]">
-                <div className="px-4 py-4 sm:px-6 lg:px-6">
+                <div className="px-4 pb-24 pt-4 sm:px-6 lg:px-6 lg:py-4">
                     <Navbar
                         onMenuClick={() => setSidebarOpen((value) => !value)}
                     />
@@ -40,6 +38,11 @@ export default function AppLayout({ children }: AppLayoutProps) {
                     <main>{children}</main>
                 </div>
             </div>
+
+            <MobileBottomNav
+                isMenuOpen={sidebarOpen}
+                onOpenMenu={() => setSidebarOpen((value) => !value)}
+            />
         </div>
     );
 }

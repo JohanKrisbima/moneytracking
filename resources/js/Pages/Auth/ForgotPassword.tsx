@@ -14,6 +14,7 @@ import {
     Wallet,
 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import AuthMobileHero from "@/Components/Auth/AuthMobileHero";
 
 type PageProps = {
     flash?: {
@@ -109,11 +110,17 @@ export default function ForgotPassword() {
         <>
             <Head title="Lupa Kata Sandi - MoneyTrack" />
 
-            <div className="grid min-h-screen grid-cols-1 bg-white text-[#2B2724] lg:grid-cols-12">
-                {/* KOLOM KIRI: Form Multi-Step */}
-                <section className="flex min-h-screen flex-col justify-between bg-white px-6 py-7 sm:px-10 lg:col-span-5 lg:px-12">
-                    {/* Brand Top */}
-                    <div className="flex items-center gap-3">
+            <div className="grid min-h-screen grid-cols-1 bg-[#FBF7F2] text-[#2B2724] lg:grid-cols-12 lg:bg-white">
+                {/* KOLOM KIRI: Mobile Terracotta Hero + Curved Sheet / Desktop Split */}
+                <section className="flex min-h-screen flex-col justify-between bg-[#FBF7F2] lg:col-span-5 lg:bg-white lg:px-12 lg:py-7">
+                    {/* Hero Terracotta khusus Mobile */}
+                    <AuthMobileHero />
+
+                    {/* Brand Top khusus Desktop */}
+                    <Link
+                        href="/"
+                        className="hidden items-center gap-3 lg:inline-flex"
+                    >
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2B2724] text-white shadow-xs">
                             <Wallet className="h-5 w-5" />
                         </div>
@@ -125,10 +132,11 @@ export default function ForgotPassword() {
                                 Personal Finance
                             </p>
                         </div>
-                    </div>
+                    </Link>
 
                     {/* Area Form */}
-                    <div className="mx-auto my-8 w-full max-w-[380px]">
+                    <div className="relative z-10 -mt-6 flex flex-1 flex-col justify-between rounded-t-[32px] bg-[#FBF7F2] px-6 pb-6 pt-8 shadow-[0_-8px_30px_rgba(43,39,36,0.08)] sm:px-10 lg:mt-0 lg:justify-center lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none">
+                        <div className="mx-auto w-full max-w-[380px]">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4B7B5D]">
                             {step === "email"
                                 ? "Pemulihan Akun / Langkah 1 dari 2"
@@ -430,10 +438,17 @@ export default function ForgotPassword() {
                                 Kembali masuk
                             </Link>
                         </p>
+                        </div>
+
+                        {/* Footer Mobile */}
+                        <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-4 text-[11px] text-[#6B6560] lg:hidden">
+                            <span>Pemulihan aman</span>
+                            <span>© {new Date().getFullYear()} MoneyTrack</span>
+                        </div>
                     </div>
 
-                    {/* Footer Kiri */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-4 text-[11px] text-[#6B6560]">
+                    {/* Footer Desktop */}
+                    <div className="hidden flex-wrap items-center justify-between gap-2 border-t border-black/5 pt-4 text-[11px] text-[#6B6560] lg:flex">
                         <span className="inline-flex items-center gap-1.5">
                             <Lock className="h-3.5 w-3.5" />
                             <span>Pemulihan aman</span>

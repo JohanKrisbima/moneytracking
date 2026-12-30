@@ -2,6 +2,7 @@ import { useForm } from "@inertiajs/react";
 import { useEffect, useMemo, type FormEvent } from "react";
 
 import Button from "@/Components/UI/Button";
+import CurrencyInput from "@/Components/UI/CurrencyInput";
 import Input from "@/Components/UI/Input";
 import Modal from "@/Components/UI/Modal";
 import Select from "@/Components/UI/Select";
@@ -151,15 +152,12 @@ export default function TransferFormModal({
                 />
 
                 {/* 3. Nominal Transfer */}
-                <Input
-                    label="Nominal Transfer (Rp)"
+                <CurrencyInput
+                    label="Nominal Transfer"
                     name="amount"
-                    type="number"
-                    min="1"
-                    step="any"
                     value={data.amount}
-                    onChange={(e) => setData("amount", e.target.value)}
-                    placeholder="Contoh: 100000"
+                    onValueChange={(val) => setData("amount", val)}
+                    placeholder="Contoh: 100.000"
                     error={errors.amount}
                     autoFocus
                 />

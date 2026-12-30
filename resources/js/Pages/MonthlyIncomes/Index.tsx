@@ -114,6 +114,11 @@ export default function Index() {
     };
 
     const isRemainPositive = summary.total_remain >= 0;
+    const totalUsagePercent =
+        summary.total_budget > 0
+            ? Math.round((summary.total_expense / summary.total_budget) * 1000) /
+              10
+            : 0;
 
     return (
         <AppLayout>
@@ -159,7 +164,63 @@ export default function Index() {
                 </div>
 
                 {/* 2. Kartu Ringkasan Tahunan */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {/* 2a. Mobile: 1 Kartu Ringkas (Deep Forest Green / Brick jika minus) */}
+                <div
+                    className={`rounded-[24px] p-5 text-white shadow-sm lg:hidden ${
+                        isRemainPositive ? "bg-[#244D3D]" : "bg-[#9B3B31]"
+                    }`}
+                >
+                    <p className="text-xs font-medium text-white/80">
+                        Sisa patokan {filters.year}
+                    </p>
+
+                    <div className="mt-1 font-[Inter] text-3xl font-bold tabular-nums tracking-tight text-white">
+                        {isRemainPositive ? "" : "-"}
+                        {formatRupiah(Math.abs(summary.total_remain))}
+                    </div>
+
+                    <p className="mt-1 text-xs text-white/90">
+                        {isRemainPositive
+                            ? "Masih dalam batas aman"
+                            : "Melebihi total uang bulanan"}
+                    </p>
+
+                    <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-white/20">
+                        <div
+                            className="h-full rounded-full bg-[#E8986B] transition-all duration-500"
+                            style={{
+                                width: `${Math.min(totalUsagePercent, 100)}%`,
+                            }}
+                        />
+                    </div>
+
+                    <p className="mt-2 text-xs text-white/85">
+                        {totalUsagePercent}% terpakai dari{" "}
+                        {summary.months_count} bulan tercatat
+                    </p>
+
+                    <div className="mt-4 grid grid-cols-2 gap-3">
+                        <div className="rounded-2xl bg-[#FBF7F2] px-3.5 py-3">
+                            <span className="block text-[11px] font-medium text-[#6B6560]">
+                                Uang bulanan
+                            </span>
+                            <span className="mt-0.5 block font-[Inter] text-sm font-bold tabular-nums text-[#2B2724]">
+                                {formatRupiah(summary.total_budget)}
+                            </span>
+                        </div>
+                        <div className="rounded-2xl bg-[#FBF7F2] px-3.5 py-3">
+                            <span className="block text-[11px] font-medium text-[#6B6560]">
+                                Pengeluaran
+                            </span>
+                            <span className="mt-0.5 block font-[Inter] text-sm font-bold tabular-nums text-[#B54A3F]">
+                                -{formatRupiah(summary.total_expense)}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 2b. Desktop: Grid 3 Kartu */}
+                <div className="hidden gap-4 lg:grid lg:grid-cols-3">
                     <Card className="flex flex-col justify-between p-5">
                         <div className="flex items-center justify-between">
                             <span className="text-xs font-semibold uppercase tracking-wider text-[#6B6560]">

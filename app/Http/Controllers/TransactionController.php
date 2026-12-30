@@ -18,6 +18,8 @@ class TransactionController extends Controller
         $type = $request->input('type');
         $walletId = $request->input('wallet_id');
         $categoryId = $request->input('category_id');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
 
         $allowedSorts = ['transaction_date', 'amount', 'created_at'];
         if (! in_array($sort, $allowedSorts, true)) {
@@ -62,6 +64,15 @@ class TransactionController extends Controller
                 $request->filled('category_id'),
                 fn($query) => $query->where('category_id', $categoryId)
             )
+            // Filter rentang tanggal (Dari - Sampai)
+            ->when(
+                $request->filled('start_date'),
+                fn($query) => $query->whereDate('transaction_date', '>=', $startDate)
+            )
+            ->when(
+                $request->filled('end_date'),
+                fn($query) => $query->whereDate('transaction_date', '<=', $endDate)
+            )
             ->orderBy($sort, $direction)
             ->paginate(10)
             ->withQueryString();
@@ -79,6 +90,8 @@ class TransactionController extends Controller
                 'type'        => $type,
                 'wallet_id'   => $walletId,
                 'category_id' => $categoryId,
+                'start_date'  => $startDate,
+                'end_date'    => $endDate,
             ],
         ]);
     }
