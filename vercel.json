@@ -12,7 +12,11 @@
             "dest": "/public/build/$1"
         },
         {
-            "src": "/(favicon\\.ico|robots\\.txt)",
+            "src": "/icons/(.*)",
+            "dest": "/public/icons/$1"
+        },
+        {
+            "src": "/(manifest\\.webmanifest|sw\\.js|favicon\\.ico|robots\\.txt)",
             "dest": "/public/$1"
         },
         {
