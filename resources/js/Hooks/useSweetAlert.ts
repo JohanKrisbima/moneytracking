@@ -1,53 +1,51 @@
 import { useCallback } from "react";
-import Swal from "sweetalert2";
+import Swal, { type SweetAlertIcon } from "sweetalert2";
+
+const TOAST_CUSTOM_CLASS = {
+    popup: "mt-swal-toast",
+    title: "mt-swal-toast-title",
+    icon: "mt-swal-toast-icon",
+    timerProgressBar: "mt-swal-toast-progress",
+};
+
+const MODAL_CUSTOM_CLASS = {
+    popup: "mt-swal-modal",
+    title: "mt-swal-modal-title",
+    htmlContainer: "mt-swal-modal-text",
+    icon: "mt-swal-modal-icon",
+    actions: "mt-swal-modal-actions",
+    confirmButton: "mt-swal-btn",
+    cancelButton: "mt-swal-btn",
+};
+
+function showToast(icon: SweetAlertIcon, message: string) {
+    Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon,
+        title: message,
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        customClass: TOAST_CUSTOM_CLASS,
+    });
+}
 
 export function useSweetAlert() {
     const success = useCallback((message: string) => {
-        Swal.fire({
-            toast: true,
-            position: "top-end",
-            icon: "success",
-            title: message,
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true,
-        });
+        showToast("success", message);
     }, []);
 
     const error = useCallback((message: string) => {
-        Swal.fire({
-            toast: true,
-            position: "top-end",
-            icon: "error",
-            title: message,
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true,
-        });
+        showToast("error", message);
     }, []);
 
     const warning = useCallback((message: string) => {
-        Swal.fire({
-            toast: true,
-            position: "top-end",
-            icon: "warning",
-            title: message,
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true,
-        });
+        showToast("warning", message);
     }, []);
 
     const info = useCallback((message: string) => {
-        Swal.fire({
-            toast: true,
-            position: "top-end",
-            icon: "info",
-            title: message,
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true,
-        });
+        showToast("info", message);
     }, []);
 
     const confirm = useCallback(
@@ -72,6 +70,7 @@ export function useSweetAlert() {
                 confirmButtonText,
                 cancelButtonText,
                 reverseButtons: true,
+                customClass: MODAL_CUSTOM_CLASS,
             });
 
             return result.isConfirmed;

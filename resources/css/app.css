@@ -88,3 +88,110 @@ textarea,
 select {
     font-family: inherit;
 }
+
+/* SweetAlert2 responsive & theme styling */
+.swal2-container.swal2-top-end,
+.swal2-container.swal2-top {
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    padding-inline: 1rem;
+}
+
+.mt-swal-toast {
+    background: var(--surface) !important;
+    color: var(--on-surface) !important;
+    border: 1px solid rgba(43, 39, 36, 0.08) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--shadow-card) !important;
+    padding: 0.75rem 1rem !important;
+    max-width: 360px !important;
+}
+
+.mt-swal-toast-title {
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    line-height: 1.4 !important;
+    color: var(--on-surface) !important;
+}
+
+.mt-swal-toast-progress {
+    background: var(--primary) !important;
+}
+
+.mt-swal-modal {
+    background: var(--surface) !important;
+    color: var(--on-surface) !important;
+    border-radius: 20px !important;
+    box-shadow: var(--shadow-modal) !important;
+}
+
+.mt-swal-modal-title {
+    font-family: var(--font-heading) !important;
+    color: var(--on-surface) !important;
+}
+
+.mt-swal-modal-text {
+    color: var(--muted) !important;
+}
+
+.mt-swal-btn {
+    border-radius: 12px !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    padding: 0.625rem 1.125rem !important;
+}
+
+@media (max-width: 640px) {
+    .swal2-container.swal2-top-end {
+        align-items: flex-start !important;
+        justify-content: center !important;
+    }
+
+    .mt-swal-toast {
+        width: auto !important;
+        max-width: calc(100vw - 2rem) !important;
+        padding: 0.55rem 0.85rem !important;
+        border-radius: 14px !important;
+    }
+
+    .mt-swal-toast-icon {
+        font-size: 0.68rem !important;
+        margin: 0 0.45rem 0 0 !important;
+    }
+
+    .mt-swal-toast-title {
+        font-size: 0.8125rem !important;
+        line-height: 1.35 !important;
+        margin: 0 !important;
+    }
+
+    .mt-swal-modal {
+        width: calc(100vw - 2rem) !important;
+        max-width: 360px !important;
+        padding: 1.25rem 1rem !important;
+    }
+
+    .mt-swal-modal-icon {
+        font-size: 0.78rem !important;
+        margin: 0.5rem auto 0.75rem !important;
+    }
+
+    .mt-swal-modal-title {
+        font-size: 1.125rem !important;
+        padding: 0 0.25rem !important;
+    }
+
+    .mt-swal-modal-text {
+        font-size: 0.84rem !important;
+        margin-top: 0.4rem !important;
+    }
+
+    .mt-swal-modal-actions {
+        margin-top: 1.1rem !important;
+        gap: 0.5rem !important;
+    }
+
+    .mt-swal-btn {
+        font-size: 0.8125rem !important;
+        padding: 0.55rem 1rem !important;
+    }
+}
