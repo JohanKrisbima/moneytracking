@@ -49,6 +49,10 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn() => $request->session()->get('success'),
                 'error' => fn() => $request->session()->get('error'),
             ],
+
+            'webpush' => [
+                'vapidPublicKey' => fn() => config('webpush.vapid.public_key'),
+            ],
         ]);
     }
 }

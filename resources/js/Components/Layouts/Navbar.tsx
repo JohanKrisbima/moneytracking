@@ -1,5 +1,7 @@
 import { router, usePage } from "@inertiajs/react";
 import {
+    Bell,
+    BellOff,
     CalendarDays,
     ChevronDown,
     Clock3,
@@ -7,6 +9,7 @@ import {
     UserPen,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { usePushNotification } from "../../Hooks/usePushNotification";
 
 import ProfileEditModal, { type AuthUser } from "./ProfileEditModal";
 
@@ -37,6 +40,12 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const {
+        canShowToggle,
+        isSubscribed,
+        isLoading: isPushLoading,
+        toggleSubscription,
+    } = usePushNotification();
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -169,6 +178,46 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                                 </div>
 
                                 <div className="mt-1 space-y-0.5">
+                                    {canShowToggle && (
+                                        <button
+                                            type="button"
+                                            disabled={isPushLoading}
+                                            onClick={async () => {
+                                                await toggleSubscription();
+                                                setIsDropdownOpen(false);
+                                            }}
+                                            className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#2B2724] transition hover:bg-black/5 disabled:opacity-50"
+                                        >
+                                            <span className="flex items-center gap-2.5">
+                                                {isSubscribed ? (
+                                                    <Bell
+                                                        size={16}
+                                                        className="text-[var(--income)]"
+                                                    />
+                                                ) : (
+                                                    <BellOff
+                                                        size={16}
+                                                        className="text-[var(--muted)]"
+                                                    />
+                                                )}
+                                                <span>
+                                                    {isPushLoading
+                                                        ? "Memproses..."
+                                                        : isSubscribed
+                                                          ? "Notifikasi Aktif"
+                                                          : "Aktifkan Notifikasi"}
+                                                </span>
+                                            </span>
+                                            <span
+                                                className={`h-2 w-2 rounded-full ${
+                                                    isSubscribed
+                                                        ? "bg-[var(--income)]"
+                                                        : "bg-black/20"
+                                                }`}
+                                            />
+                                        </button>
+                                    )}
+
                                     <button
                                         type="button"
                                         onClick={handleOpenEditProfile}

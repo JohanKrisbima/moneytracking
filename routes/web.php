@@ -12,11 +12,16 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\MonthlyIncomeController;
+use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Controllers\CronPushController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 
 Route::get('/', function () {
     return Inertia::render('welcome');
 });
+
+Route::get('/cron/push-notifications', [CronPushController::class, 'handle'])
+    ->name('cron.push');
 
 
 Route::middleware('guest')->group(function () {
@@ -53,6 +58,12 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
+
+    Route::post('/push/subscribe', [PushSubscriptionController::class, 'store'])
+        ->name('push.subscribe');
+
+    Route::delete('/push/subscribe', [PushSubscriptionController::class, 'destroy'])
+        ->name('push.unsubscribe');
 });
 
 

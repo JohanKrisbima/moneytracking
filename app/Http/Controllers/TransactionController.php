@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use App\Services\PushReminderService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Validation\Rule;
@@ -136,9 +138,17 @@ class TransactionController extends Controller
         ]);
 
         try {
-            $request->user()
+            $transaction = $request->user()
                 ->transactions()
                 ->create($validatedData);
+
+            if ($transaction->type === 'expense') {
+                app(PushReminderService::class)->notifyAfterExpense(
+                    $request->user(),
+                    (int) $transaction->wallet_id,
+                    Carbon::parse($transaction->transaction_date),
+                );
+            }
 
             return back()->with('success', 'Transaksi Berhasil Ditambahkan');
         } catch (\Exception $e) {
